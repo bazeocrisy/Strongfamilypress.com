@@ -366,15 +366,15 @@
   function viewToday() {
     var d = now(), mode = currentMode(d), dv = devotionalFor(d);
     document.body.dataset.mode = mode;
-    return [
+    /* One wrapper so wide screens can lay the same reading order out in two columns. */
+    return el("div", { class: "dash" },
       todayHead(d, mode),
       whoIAm(),
       todayHouse(),
       todayWord(dv),
       mode === "morning" ? morningEntry(d, dv) : eveningEntry(d, dv),
       mottoBand(),
-      dayNav(mmdd(d), true)
-    ];
+      dayNav(mmdd(d), true));
   }
 
   function devotionalArticle(dv, opts) {
@@ -1000,6 +1000,7 @@
     var r = h[0] || "today", out;
     if (location.hash !== lastHash) { prevRoute = curRoute; curRoute = r; }
     if (r !== "today") document.body.dataset.mode = "";
+    document.body.dataset.route = r;
     switch (r) {
       case "today": out = viewToday(); break;
       case "practice": out = viewPractice(h[1]); break;

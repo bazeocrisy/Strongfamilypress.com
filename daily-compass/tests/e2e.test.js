@@ -227,7 +227,7 @@ async function noOverflow(page) {
   /* ---------- Today as a personal dashboard ---------- */
   await t("DASH-01", "Today order in Morning and Evening at phone and desktop: header → who I am → house → Scripture → practice", async () => {
     const out = [];
-    for (const [w, h] of [[320, 640], [390, 844], [1280, 900]]) for (const hour of [8, 20]) {
+    for (const [w, h] of [[320, 640], [390, 844], [1024, 768], [1280, 900], [1920, 1080]]) for (const hour of [8, 20]) {
       const { ctx, page } = await fresh(browser, { ctx: { viewport: { width: w, height: h } }, time: at(2026, 12, 1, hour) });
       await go(page);
       const r = await page.evaluate(() => {
@@ -238,7 +238,15 @@ async function noOverflow(page) {
           action: document.querySelector(".one-thing .action-text").textContent, ref: document.querySelector(".word cite").textContent,
           dv: document.querySelector('.word a.btn[href^="#/day/"]').getAttribute("href"), forms: document.querySelectorAll("#app .jform").length };
       });
-      assert(r.tops.every((v, i) => v >= 0 && (i === 0 || v > r.tops[i - 1])), w + "@" + hour + " order " + r.tops.join(","));
+      const domOrder = await page.evaluate(() => { const n = [".today-head", ".who", ".today-house", ".word", ".practice-entry"].map(s => document.querySelector("#app " + s));
+        return n.every((x, i) => i === 0 || (n[i - 1].compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING)); });
+      assert(domOrder, "reading order (DOM) header → who → house → word → practice");
+      if (w < 1024) assert(r.tops.every((v, i) => v >= 0 && (i === 0 || v > r.tops[i - 1])), w + "@" + hour + " order " + r.tops.join(","));
+      else {
+        const side = await page.evaluate(() => { const a = document.querySelector(".who").getBoundingClientRect(), b = document.querySelector(".today-house").getBoundingClientRect(), c = document.querySelector(".word").getBoundingClientRect();
+          return Math.abs(a.top - b.top) < 4 && b.left > a.right && c.top > a.top && b.width > a.width && b.top < innerHeight * 0.3; });
+        assert(side, w + ": house should sit beside Who I am, wider, near the top");
+      }
       const C = await page.evaluate(() => DC.content);
       assert(r.declare === C.declaration[0], "declaration verbatim");
       assert(await page.textContent(".who-affirm") === "My personal identity is powerful.", "owner's affirmation line");
@@ -547,7 +555,7 @@ async function noOverflow(page) {
   });
 
   /* ---------- visual / responsive ---------- */
-  const widths = [[320, 640], [375, 812], [390, 844], [430, 932], [768, 1024], [1280, 900]];
+  const widths = [[320, 640], [375, 812], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 900], [1366, 768], [1920, 1080]];
   const routes = [["today-morning", "", 8], ["today-evening", "", 20], ["practice-morning", "#/practice/morning", 8], ["practice-evening", "#/practice/evening", 20], ["compass", "#/compass", 8], ["pillars", "#/pillars", 8], ["pillar-health", "#/pillar/health", 8],
     ["identity", "#/compass/identity", 8], ["journey", "#/journey", 8], ["month", "#/journey/02", 8], ["day", "#/day/02-29", 8], ["reflect", "#/reflect/new/evening", 8],
     ["library", "#/library", 8], ["more-data", "#/more/data", 8], ["foundation", "#/compass/foundation", 8]];
