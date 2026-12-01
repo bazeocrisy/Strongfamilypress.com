@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; font-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>My Daily Compass</title>
+<meta name="description" content="My Daily Compass: Christ-Centered Intentional Living. A private, offline rule of life built on the Seven Pillars of Life.">
+<meta name="theme-color" content="#35204F">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily Compass">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/compass.css">
+<script src="js/theme-init.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#app">Skip to content</a>
+<div class="update-bar" id="update" role="status" hidden>
+  <span>An update to My Daily Compass is ready.</span>
+  <button type="button" class="btn small">Refresh</button>
+</div>
+<main id="app" tabindex="-1">
+  <noscript><p class="noscript">My Daily Compass needs JavaScript turned on. Everything it stores stays on this device.</p></noscript>
+</main>
+<nav class="tabbar" id="tabbar" aria-label="Main"></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="js/content.js"></script>
+<script src="data/scripture.js"></script>
+<script src="data/pillars.js"></script>
+<script src="data/framework.js"></script>
+<script src="data/devotionals.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

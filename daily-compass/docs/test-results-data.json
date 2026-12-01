@@ -1,0 +1,67 @@
+[
+ {
+  "id": "DATA-01",
+  "name": "exactly 366 devotional records including 02-29",
+  "ok": true
+ },
+ {
+  "id": "DATA-02",
+  "name": "every record has all fields, non-trivial lengths",
+  "ok": true
+ },
+ {
+  "id": "DATA-03",
+  "name": "titles unique",
+  "ok": true
+ },
+ {
+  "id": "DATA-04",
+  "name": "passages unique across all 366 days",
+  "ok": true
+ },
+ {
+  "id": "DATA-05",
+  "name": "no overlapping verse ranges between days",
+  "ok": true
+ },
+ {
+  "id": "DATA-06",
+  "name": "every referenced passage has verified KJV text",
+  "ok": true
+ },
+ {
+  "id": "DATA-07",
+  "name": "pillars: 7 exact titles and mottos, full structure",
+  "ok": true
+ },
+ {
+  "id": "DATA-08",
+  "name": "framework counts: 5 principles, 12 values, 12 maturity, 12 transitions, 4 decision examples, 9 library",
+  "ok": true
+ },
+ {
+  "id": "DATA-09",
+  "name": "monthly themes and every month touches all seven pillars",
+  "ok": true
+ },
+ {
+  "id": "DATA-10",
+  "name": "owner text preserved verbatim",
+  "ok": true
+ },
+ {
+  "id": "DATA-11",
+  "name": "no gamification, HTML or private-detail markers in content",
+  "ok": true
+ },
+ {
+  "id": "DATA-12",
+  "name": "KJV only: no modern-translation markers in verse text",
+  "ok": true
+ },
+ {
+  "id": "DATA-13",
+  "name": "scripture registry matches shipped text and records sources",
+  "ok": true
+ }
+]
