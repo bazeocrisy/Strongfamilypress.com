@@ -317,6 +317,7 @@
   function whoIAm() {
     return el("section", { class: "card who", "aria-labelledby": "who-h" },
       el("h2", { id: "who-h", class: "kicker", text: "Who I am" }),
+      el("p", { class: "who-affirm", text: C.identityAffirmation }),
       el("p", { class: "who-declare", text: C.declaration[0] }),
       /* excerpt of the approved mission: its opening words, unaltered, then a link to the whole */
       el("p", { class: "who-mission" }, el("span", { class: "who-label", text: "My mission: " }), C.mission[0].split(", pursuing")[0] + "…"),
@@ -561,7 +562,7 @@
   var COMPASS_VIEWS = {
     identity: function () {
       return [identityCard(false),
-        section("My declaration", "declaration", [lines(C.declaration), scriptureBlock(C.declarationRef)])];
+        section("My declaration", "declaration", [el("p", { class: "who-affirm", text: C.identityAffirmation }), lines(C.declaration), scriptureBlock(C.declarationRef)])];
     },
     mission: function () {
       return [section("Mission", "", lines(C.mission)), section("Vision", "", lines(C.vision)),

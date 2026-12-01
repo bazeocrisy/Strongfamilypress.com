@@ -241,6 +241,7 @@ async function noOverflow(page) {
       assert(r.tops.every((v, i) => v >= 0 && (i === 0 || v > r.tops[i - 1])), w + "@" + hour + " order " + r.tops.join(","));
       const C = await page.evaluate(() => DC.content);
       assert(r.declare === C.declaration[0], "declaration verbatim");
+      assert(await page.textContent(".who-affirm") === "My personal identity is powerful.", "owner's affirmation line");
       assert(r.mission.indexOf(C.mission[0].split(", pursuing")[0]) >= 0, "mission excerpt is the approved wording");
       assert(r.practice === (hour === 8 ? "Morning practice" : "Evening practice"), "practice " + r.practice);
       const dv = await devFor(page, "12-01");

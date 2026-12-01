@@ -2,7 +2,7 @@
    Scope: this folder only (./). Handles same-origin GET requests inside the scope;
    everything else passes through untouched. Stores no personal data. */
 "use strict";
-var VERSION = "1.0.0-8baa9a6760";
+var VERSION = "1.0.0-bf89b79d4e";
 var CACHE = "daily-compass-" + VERSION;
 var PREFIX = "daily-compass-";
 var ASSETS = [

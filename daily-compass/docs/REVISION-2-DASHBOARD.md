@@ -54,10 +54,10 @@ The goal of this revision: when the app opens on a phone, the owner should quick
 
 ## Content flags for the owner
 
-- **"My personal identity is powerful".** This phrase is not in the approved declaration, the master prompt, the brief or the asset notes, so it was **not** added. If you want it, tell me where it belongs and I will add it exactly as you word it.
-- **Mission excerpt.** Today shows the opening words of mission sentence 1, unaltered, followed by "…" and a link to the full text. Please confirm that excerpt suits you.
+- **"My personal identity is powerful."** The owner approved this as a standalone affirmation (December 2026). It appears as its own line directly under "Who I am" on Today and at the top of "My declaration". It is stored separately (`identityAffirmation`), so the declaration stays word for word.
+- **Mission excerpt.** Owner approved: the opening words of mission sentence 1, unaltered, followed by "…" and a link to the full text.
+- **Evening prompt on Today.** Owner approved: it rotates through the nine approved evening questions by day of the year.
 - **Practical steps.** All seven pillars already have seven steps each. Nothing is missing, so no wording needs review.
-- **Evening prompt on Today.** It rotates through the nine approved evening questions by day of the year. Tell me if you would rather always see one particular question.
 
 ## Not changed
 

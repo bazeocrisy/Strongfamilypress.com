@@ -36,6 +36,8 @@ DC.content = {
     "I will not spend the remainder of my life proving my worth. I will spend it living my purpose."
   ],
   declarationRef: "Ephesians 2:10",
+  /* Added by the owner (December 2026, revision 2). A standalone affirmation, kept separate so the declaration above stays word for word. */
+  identityAffirmation: "My personal identity is powerful.",
 
   mission: [
     "I will live a Christ-centered, intentional life, pursuing wisdom over recognition, presence over productivity, stewardship over accumulation, and character over achievement.",

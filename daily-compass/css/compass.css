@@ -96,6 +96,7 @@ p { margin: 0 0 .8rem; }
 /* Who I am (Today) */
 .who { padding: 16px 18px; border-top: 4px solid var(--gold); }
 .who .kicker { font-family: var(--sans); margin-bottom: .35rem; }
+.who-affirm { font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 1.22rem; line-height: 1.25; color: var(--gold-text); margin: 0 0 .35rem; }
 .who-declare { font-family: var(--serif); font-size: 1.32rem; line-height: 1.32; font-weight: 600; margin: 0 0 .5rem; }
 .who-mission { color: var(--muted); font-size: .98rem; line-height: 1.5; margin: 0 0 .4rem; }
 .who-label { font-weight: 700; color: var(--gold-text); }

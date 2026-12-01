@@ -76,6 +76,7 @@ t("DATA-10", "owner text preserved verbatim", () => {
   assert(C.morningPrayer.length === 9 && C.eveningPrayer.length === 8, "prayers");
   assert(C.affirmations.length === 12 && C.boundaries.length === 7 && C.vision75.length === 9 && C.letter.length === 10, "lists");
   assert(C.motto === "I will continue to build, but I will not forget to live.", "motto");
+  assert(C.identityAffirmation === "My personal identity is powerful." && C.declaration[0] === "I am a man of God, a husband, a father, a servant, a steward, a builder and a lifelong learner.", "affirmation added; declaration unchanged");
   assert(C.eveningQuestions.length === 9 && C.weeklyQuestions.length === 8 && C.monthlyQuestions.length === 5 && C.decisionFilter.length === 8, "questions");
 });
 t("DATA-11", "no gamification, HTML or private-detail markers in content", () => {
