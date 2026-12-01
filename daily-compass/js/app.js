@@ -40,10 +40,12 @@
     faith: ["M4 6.5c2.8-1.3 5.6-1.3 8 .6v12.4c-2.4-1.9-5.2-1.9-8-.6z", "M20 6.5c-2.8-1.3-5.6-1.3-8 .6v12.4c2.4-1.9 5.2-1.9 8-.6z"],
     marriage: ["M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"],
     fatherhood: ["M8.5 9.5a3 3 0 1 0 0-.01z", "M17 11a2.2 2.2 0 1 0 0-.01z", "M3.5 19.5c.4-3.3 2.4-5.2 5-5.2s4.6 1.9 5 5.2", "M13.6 17c.6-1.7 1.9-2.7 3.4-2.7 2 0 3.3 1.6 3.6 4.2"],
-    health: ["M2.5 12.5h5l2-4.5 3.5 9 2.5-6.5 1.5 2h4.5"],
+    /* Pillar 4: heartbeat over hills (heartbeat/nature art, no people) */
+    health: ["M2 21.5c3-2.4 6.3-3.6 10-3.6s7 1.2 10 3.6", "M2.5 9.5h4.5l2-4.5 3 9 2.5-6.5 1.5 3h5.5"],
     finances: ["M5 7c0-1.1 3.1-2 7-2s7 .9 7 2-3.1 2-7 2-7-.9-7-2z", "M5 7v4c0 1.1 3.1 2 7 2s7-.9 7-2V7", "M5 11v4c0 1.1 3.1 2 7 2s7-.9 7-2v-4", "M5 15v2.5c0 1.1 3.1 2 7 2s7-.9 7-2V15"],
     purpose: ["M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18z", "M15.5 8.5l-2 5-5 2 2-5z"],
-    legacy: ["M12 21v-8", "M12 15l-3.5-2.5", "M12 13.5l3.5-2.5", "M12 3.5a5.5 5 0 0 0-5.3 6.6A4 4 0 0 0 8 17h8a4 4 0 0 0 1.3-6.9A5.5 5 0 0 0 12 3.5z"],
+    /* Pillar 7: rooted tree (no people) */
+    legacy: ["M12 2.8a5 4.4 0 0 0-4.8 5.8A3.5 3.5 0 0 0 8.3 14.6h7.4a3.5 3.5 0 0 0 1.1-6A5 4.4 0 0 0 12 2.8z", "M12 9.8v8.7", "M12 12.4l-2.3-1.7", "M12 11.4l2.3-1.7", "M12 18.5l-3.8 2.4", "M12 18.5l3.8 2.4", "M12 18.5v3"],
     compass: ["M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 1 0 0-19z", "M12 5.5l2 6.5-2 6.5-2-6.5z", "M5.5 12h13"],
     today: ["M12 4v2", "M12 18v2", "M4 12h2", "M18 12h2", "M6.3 6.3l1.4 1.4", "M16.3 16.3l1.4 1.4", "M6.3 17.7l1.4-1.4", "M16.3 7.7l1.4-1.4", "M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7z"],
     journey: ["M4 19c3-1 4-4 7-4s4 2 6 1 2-4 3-6", "M4 19h16", "M17 5l3 3-3 3"],
@@ -223,24 +225,35 @@
     return el("a", { class: "chip p-" + id, href: "#/pillar/" + id }, icon(id), el("span", { text: p.short }));
   }
 
-  /* The seven-pillar house: real links, readable stacked layout on narrow screens. */
-  function house() {
-    return el("nav", { class: "house", "aria-label": "The Seven Pillars of Life" },
-      el("div", { class: "roof" },
-        el("p", { class: "roof-title", text: C.journey }),
-        el("p", { class: "roof-sub", text: "My Daily Compass" })),
-      el("ul", { class: "columns" }, P.map(function (p) {
-        return el("li", { class: "column p-" + p.id },
-          el("a", { href: "#/pillar/" + p.id, "aria-label": "Pillar " + p.number + ": " + p.title + ". " + p.motto },
-            el("span", { class: "cap", "aria-hidden": "true" }),
-            icon(p.id, "col-icon"),
-            el("span", { class: "col-name", text: p.short }),
-            el("span", { class: "col-sub", text: p.subtitle }),
-            el("span", { class: "col-motto", text: p.motto })));
-      })),
-      el("div", { class: "foundation" },
-        el("p", { class: "found-title", text: "GOD — MY FOUNDATION" }),
-        el("p", { class: "found-sub", text: "Scripture · Prayer · Wisdom · Obedience" })));
+  /* The seven-pillar house. Seven real links on a foundation of God.
+     Columns show icon + short name at every width; wider screens add the
+     subtitle and motto. A full list follows on narrow screens. */
+  function house(opts) {
+    opts = opts || {};
+    return el("div", { class: "house-wrap" },
+      el("nav", { class: "house", "aria-label": "A Life Well Lived: the Seven Pillars of Life" },
+        el("div", { class: "roof" },
+          el("p", { class: "roof-title", text: C.journey }),
+          el("p", { class: "roof-sub", text: "The Seven Pillars of Life" })),
+        el("ul", { class: "columns" }, P.map(function (p) {
+          return el("li", { class: "column p-" + p.id },
+            el("a", { href: "#/pillar/" + p.id, "data-pillar": p.id, "aria-label": "Pillar " + p.number + ": " + p.title + ". " + p.motto },
+              el("span", { class: "cap", "aria-hidden": "true" }),
+              icon(p.id, "col-icon"),
+              el("span", { class: "col-name", text: p.short }),
+              el("span", { class: "col-sub", text: p.subtitle }),
+              el("span", { class: "col-motto", text: p.motto }),
+              el("span", { class: "col-base", "aria-hidden": "true" })));
+        })),
+        el("a", { class: "foundation", href: "#/compass/foundation", "aria-label": "God, my foundation: Scripture, prayer, wisdom and obedience hold up every pillar. Open my foundation." },
+          el("span", { class: "found-title", text: "GOD — MY FOUNDATION" }),
+          el("span", { class: "found-stones", "aria-hidden": "true" },
+            ["Scripture", "Prayer", "Wisdom", "Obedience"].map(function (w) { return el("span", { class: "stone", text: w }); })))),
+      el("p", { class: "house-caption", text: "Every pillar stands on God. Scripture, prayer, wisdom and obedience hold up all seven." }),
+      opts.list === false ? null : el("ol", { class: "pillar-mini", "aria-label": "The seven pillars" }, P.map(function (p) {
+        return el("li", null, el("a", { href: "#/pillar/" + p.id, class: "p-" + p.id, "aria-label": p.title + ": " + p.motto }, icon(p.id),
+          el("span", null, el("strong", { text: p.short }), el("span", { class: "row-sub", text: p.motto }))));
+      })));
   }
   function mottoBand() {
     return el("aside", { class: "motto-band", "aria-label": "Motto" }, el("p", { text: C.motto }));
@@ -277,25 +290,90 @@
     });
   }
 
-  /* ---------------- Today ---------------- */
+  /* ---------------- Today: a personal dashboard ----------------
+     Order (both modes): compact header → who I am (declaration + mission
+     excerpts) → the house → today's Scripture and one optional step →
+     a short way into the morning or evening practice. Long reading and
+     the full forms live one tap away (#/day/MM-DD, #/practice/…). */
   var viewMode = null; /* null = follow setting/auto */
+  var returnPillar = null; /* the column last opened from Today, to restore focus on return */
   function currentMode(d) { return viewMode || (state.settings.mode === "auto" ? autoMode(d) : state.settings.mode); }
   function devotionalFor(d) { return DEV_BY_DATE[mmdd(d)]; }
+  function dayIndex(d) { return Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(d.getFullYear(), 0, 1)) / 864e5); }
 
-  function viewToday() {
-    var d = now(), mode = currentMode(d), dv = devotionalFor(d);
-    document.body.dataset.mode = mode;
-    var head = el("header", { class: "today-head " + mode },
+  function todayHead(d, mode) {
+    return el("header", { class: "today-head " + mode },
       el("div", { class: "today-head-inner" },
-        el("p", { class: "kicker", text: mode === "morning" ? "Morning" : "Evening" }),
-        el("h1", { tabindex: "-1", text: greeting(d) }),
-        el("p", { class: "today-date" }, el("time", { datetime: iso(d), text: longDate(d) })),
+        portraitURL ? el("img", { class: "head-portrait", src: portraitURL, alt: "My portrait" }) : null,
+        el("div", { class: "head-text" },
+          el("h1", { tabindex: "-1", text: greeting(d) }),
+          el("p", { class: "today-date" }, el("time", { datetime: iso(d), text: longDate(d) }))),
         el("div", { class: "seg", role: "group", "aria-label": "Morning or evening" },
           ["morning", "evening"].map(function (m) {
             return el("button", { type: "button", class: "seg-btn", "aria-pressed": String(mode === m), text: m === "morning" ? "Morning" : "Evening",
               onclick: function () { viewMode = m; render(); } });
           }))));
-    return [head].concat(mode === "morning" ? morning(d, dv) : evening(d, dv));
+  }
+  function whoIAm() {
+    return el("section", { class: "card who", "aria-labelledby": "who-h" },
+      el("h2", { id: "who-h", class: "kicker", text: "Who I am" }),
+      el("p", { class: "who-declare", text: C.declaration[0] }),
+      /* excerpt of the approved mission: its opening words, unaltered, then a link to the whole */
+      el("p", { class: "who-mission" }, el("span", { class: "who-label", text: "My mission: " }), C.mission[0].split(", pursuing")[0] + "…"),
+      el("p", { class: "who-links" },
+        el("a", { href: "#/compass/identity", text: "Full identity" }),
+        el("a", { href: "#/compass/mission", text: "Mission and vision" })));
+  }
+  function todayHouse() {
+    return el("section", { class: "today-house", "aria-labelledby": "house-h" },
+      el("h2", { id: "house-h", class: "sr-only", text: "A Life Well Lived" }), house());
+  }
+  function todayWord(dv) {
+    var p = PILLAR_BY_ID[dv.pillar];
+    return el("section", { class: "card word", "aria-labelledby": "word-h" },
+      el("p", { class: "kicker word-kicker" }, el("span", { text: "Today’s Scripture" }), el("span", { class: "sr-only", text: ". Pillar: " }), pillarChip(p.id)),
+      el("h2", { id: "word-h", text: dv.title }),
+      scriptureBlock(dv.ref),
+      el("div", { class: "one-thing" },
+        el("h3", { text: "One thing I can do today" }),
+        el("p", { class: "action-text", text: dv.action }),
+        el("p", { class: "optional", text: "Optional. Nothing is tracked." })),
+      el("a", { class: "btn primary", href: "#/day/" + dv.date, text: "Read today’s devotional" }));
+  }
+  function morningEntry(d, dv) {
+    var saved = findEntry("morning", iso(d));
+    return el("section", { class: "card practice-entry", "aria-labelledby": "pe-h" },
+      el("h2", { id: "pe-h", text: "Morning practice" }),
+      el("p", { class: "practice-line", text: C.morningPrayer[1] }),
+      el("div", { class: "cta-row" },
+        el("a", { class: "btn primary", href: "#/practice/morning", text: saved ? "Open my morning reflection" : "Pray and set my intention" }),
+        el("a", { class: "btn ghost", href: "#/practice/morning#prayer", text: "Morning prayer" })),
+      saved ? el("p", { class: "note", text: "Written this morning and saved on this device." }) : null);
+  }
+  function eveningEntry(d, dv) {
+    var saved = findEntry("evening", iso(d));
+    var q = C.eveningQuestions[dayIndex(d) % C.eveningQuestions.length];
+    return el("section", { class: "card practice-entry", "aria-labelledby": "pe-h" },
+      el("h2", { id: "pe-h", text: "Evening practice" }),
+      el("p", { class: "question", text: q }),
+      el("div", { class: "cta-row" },
+        el("a", { class: "btn primary", href: "#/practice/evening", text: "Open evening reflection" }),
+        el("a", { class: "btn ghost", href: "#/practice/evening#prayer", text: "Evening prayer" })),
+      el("p", { class: "note", text: saved ? "Started tonight and saved on this device." : "Gratitude, nine questions, journal, tomorrow’s intention and the evening prayer." }));
+  }
+
+  function viewToday() {
+    var d = now(), mode = currentMode(d), dv = devotionalFor(d);
+    document.body.dataset.mode = mode;
+    return [
+      todayHead(d, mode),
+      whoIAm(),
+      todayHouse(),
+      todayWord(dv),
+      mode === "morning" ? morningEntry(d, dv) : eveningEntry(d, dv),
+      mottoBand(),
+      dayNav(mmdd(d), true)
+    ];
   }
 
   function devotionalArticle(dv, opts) {
@@ -316,65 +394,55 @@
       el("h2", { id: "act-h", text: "One small step" }), el("p", { class: "optional", text: "Optional. Nothing is tracked." }),
       el("p", { class: "action-text", text: dv.action }));
   }
-  function prayerCard(title, arr, extra) {
-    return el("section", { class: "card prayer", "aria-labelledby": "pr-" + title.length },
-      el("h2", { id: "pr-" + title.length, text: title }), el("div", { class: "prayer-text" }, lines(arr)),
+  function prayerCard(title, arr, extra, id) {
+    var hid = id || "pr-" + title.toLowerCase().replace(/[^a-z]+/g, "-");
+    return el("section", { class: "card prayer", id: id || null, "aria-labelledby": hid + "-h" },
+      el("h2", { id: hid + "-h", text: title }), el("div", { class: "prayer-text" }, lines(arr)),
       extra ? el("div", { class: "prayer-today" }, el("h3", { text: "Today’s prayer" }), el("p", { text: extra })) : null);
   }
 
-  function morning(d, dv) {
-    var date = iso(d);
-    var existing = findEntry("morning", date);
-    var form = journalForm({
-      type: "morning", date: date, existing: existing,
-      questions: C.morningQuestions.map(function (q) { return { q: q }; }),
-      intro: "Optional. Answer one, all or none. Saved only on this device.",
-      submit: "Save morning reflection"
-    });
-    return [
-      portraitFigure(),
-      identityCard(true),
-      details("A ten-minute rhythm (optional)", [
-        el("ol", { class: "rhythm" }, C.tenMinutes.map(function (s) {
-          return el("li", null, el("strong", { text: s[0] }), el("span", { class: "mins", text: " · about " + s[1] + " min" }), el("p", { text: s[2] }));
-        })),
-        el("p", { class: "note", text: C.tenMinutesNote })]),
-      devotionalArticle(dv),
-      prayerCard("Morning prayer", C.morningPrayer, dv.prayer),
-      actionCard(dv),
-      el("section", { class: "card", "aria-labelledby": "house-h" }, el("h2", { id: "house-h", text: "The Seven Pillars of Life" }),
-        el("p", { class: "note", text: "Each column opens its full pillar." }), house()),
-      mottoBand(),
-      section("Morning reflection", "reflect-card", form),
-      dayNav(mmdd(d), true)
-    ];
-  }
-
-  function evening(d, dv) {
-    var date = iso(d);
-    var qs = C.eveningQuestions.map(function (q, i) { return { q: q, choice: i < 7 }; });
-    var form = journalForm({
-      type: "evening", date: date, existing: findEntry("evening", date),
-      pre: [
-        { q: "Gratitude: what am I thankful for tonight?" }
-      ],
-      questions: qs,
-      post: [{ q: "Journal" }, { q: "Tomorrow’s intention" }],
-      intro: "Optional. Answers are never scored or added up. Saved only on this device.",
-      submit: "Save evening reflection"
-    });
-    return [
-      section("Today’s devotional, in review", "review", [
-        el("p", { class: "review-title" }, el("a", { href: "#/day/" + dv.date, text: dv.title })),
-        scriptureBlock(dv.ref),
-        el("p", { class: "question", text: dv.reflection }),
-        el("p", { class: "note" }, el("strong", { text: "Today’s optional step: " }), dv.action)]),
-      section("Evening reflection", "reflect-card", form),
-      prayerCard("Evening prayer", C.eveningPrayer),
-      mottoBand(),
-      el("section", { class: "card", "aria-labelledby": "house-h" }, el("h2", { id: "house-h", text: "The Seven Pillars of Life" }), house()),
-      dayNav(mmdd(d), true)
-    ];
+  /* Full practices, one tap from Today. They use the same journalForm and the
+     same saved record (one morning and one evening entry per date). */
+  function viewPractice(which) {
+    var d = now(), dv = devotionalFor(d), date = iso(d);
+    if (which === "morning") {
+      var mform = journalForm({
+        type: "morning", date: date, existing: findEntry("morning", date),
+        questions: C.morningQuestions.map(function (q) { return { q: q }; }),
+        intro: "Optional. Answer one, all or none. Saved only on this device.",
+        submit: "Save morning reflection"
+      });
+      return [el("div", { class: "crumbs" }, back("#/today", "Today")),
+        pageHead(longDate(d), "Morning practice", "Stillness, prayer and one intention. Take as long as the morning allows."),
+        details("A ten-minute rhythm (optional)", [
+          el("ol", { class: "rhythm" }, C.tenMinutes.map(function (s) {
+            return el("li", null, el("strong", { text: s[0] }), el("span", { class: "mins", text: " · about " + s[1] + " min" }), el("p", { text: s[2] }));
+          })),
+          el("p", { class: "note", text: C.tenMinutesNote })]),
+        prayerCard("Morning prayer", C.morningPrayer, dv.prayer, "prayer"),
+        section("Morning reflection and intention", "reflect-card", mform),
+        el("p", { class: "center" }, el("a", { class: "btn ghost", href: "#/day/" + dv.date, text: "Today’s full devotional" }))];
+    }
+    if (which === "evening") {
+      var eform = journalForm({
+        type: "evening", date: date, existing: findEntry("evening", date),
+        pre: [{ q: "Gratitude: what am I thankful for tonight?" }],
+        questions: C.eveningQuestions.map(function (q, i) { return { q: q, choice: i < 7 }; }),
+        post: [{ q: "Journal" }, { q: "Tomorrow’s intention" }],
+        intro: "Optional. Answers are never scored or added up. Saved only on this device.",
+        submit: "Save evening reflection"
+      });
+      return [el("div", { class: "crumbs" }, back("#/today", "Today")),
+        pageHead(longDate(d), "Evening reflection", "Look back with grace, release the day to God, and rest."),
+        section("Today’s devotional, in review", "review", [
+          el("p", { class: "review-title" }, el("a", { href: "#/day/" + dv.date, text: dv.title })),
+          scriptureBlock(dv.ref),
+          el("p", { class: "question", text: dv.reflection }),
+          el("p", { class: "note" }, el("strong", { text: "Today’s optional step: " }), dv.action)]),
+        section("Evening reflection", "reflect-card", eform),
+        prayerCard("Evening prayer", C.eveningPrayer, null, "prayer")];
+    }
+    return notFound();
   }
 
   /* Generic reflection form. Each question becomes {q, a, c}. */
@@ -450,7 +518,7 @@
     if (!dv) return notFound();
     var leapNote = key === "02-29" ? el("p", { class: "note", text: "February 29 comes once every four years. On other years you can read it here any time." }) : null;
     return [
-      el("div", { class: "crumbs" }, back("#/journey/" + key.slice(0, 2), MONTHS[+key.slice(0, 2) - 1])),
+      el("div", { class: "crumbs" }, prevRoute === "today" || prevRoute === "practice" ? back("#/today", "Today") : back("#/journey/" + key.slice(0, 2), MONTHS[+key.slice(0, 2) - 1])),
       el("p", { class: "kicker center", text: mdLabel(key) }),
       leapNote,
       el("p", { class: "note center", text: "Reading another day does not mark or change anything." }),
@@ -556,7 +624,7 @@
   function viewPillars() {
     return [el("div", { class: "crumbs" }, back("#/compass", "My Compass")),
       pageHead("The Seven Pillars of Life", C.journey, "God is the foundation beneath all seven. Choose a column to open its pillar."),
-      el("div", { class: "card" }, house()),
+      el("div", { class: "today-house" }, house({ list: false })),
       el("ol", { class: "pillar-list" }, P.map(function (p) {
         return el("li", null, el("a", { class: "pillar-row p-" + p.id, href: "#/pillar/" + p.id }, icon(p.id),
           el("span", null, el("strong", { text: p.number + ". " + p.title }), el("span", { class: "row-sub", text: p.motto }))));
@@ -571,20 +639,22 @@
     var p = PILLAR_BY_ID[id]; if (!p) return notFound();
     var i = P.indexOf(p), prev = P[(i + 6) % 7], next = P[(i + 1) % 7];
     return [
-      el("div", { class: "crumbs" }, back("#/pillars", "All seven pillars")),
+      el("div", { class: "crumbs" }, prevRoute === "today" ? back("#/today", "Today") : back("#/pillars", "All seven pillars")),
       el("header", { class: "pillar-hero p-" + p.id },
         pillarArt(p),
         el("p", { class: "kicker", text: "Pillar " + p.number + " of 7 · " + p.short }),
         el("h1", { tabindex: "-1", text: p.title }),
         el("p", { class: "pillar-motto", text: p.motto }),
         el("p", { class: "pillar-sub", text: p.subtitle })),
+      section("What I can do", "steps-card", [
+        el("p", { class: "note", text: "Practical steps for this pillar. Choose one; none of them is required today." }),
+        el("ol", { class: "steps" }, p.steps.map(function (s) {
+          return el("li", null, el("strong", { text: s.title }), el("p", { text: s.detail }));
+        }))]),
       section("Purpose", "", el("p", { text: p.purpose })),
       section("Long-term vision", "", el("p", { text: p.vision })),
       section("Scripture", "", [scriptureBlock(p.ref, { large: true }), el("h3", { text: "Context" }), el("p", { text: p.context }),
         el("h3", { text: "What it means here" }), el("p", { text: p.meaning })]),
-      section("Practical steps", "", el("ol", { class: "steps" }, p.steps.map(function (s) {
-        return el("li", null, el("strong", { text: s.title }), el("p", { text: s.detail }));
-      }))),
       section(p.extra.title, "extra", el("p", { text: p.extra.detail })),
       section("Examples", "", p.examples.map(function (x) { return el("p", { class: "example", text: x }); })),
       el("div", { class: "two" },
@@ -597,7 +667,7 @@
       prayerCard("Prayer", [p.prayer]),
       el("nav", { class: "day-nav", "aria-label": "Other pillars" },
         el("a", { class: "btn ghost", href: "#/pillar/" + prev.id }, icon("left"), el("span", { text: prev.short })),
-        el("a", { class: "btn ghost", href: "#/pillars", text: "The house" }),
+        el("a", { class: "btn ghost", href: "#/today", text: "Today" }),
         el("a", { class: "btn ghost", href: "#/pillar/" + next.id }, el("span", { text: next.short }), icon("right")))
     ];
   }
@@ -915,18 +985,23 @@
 
   /* ---------------- router ---------------- */
   var NAV = [["today", "Today"], ["compass", "My Compass"], ["journey", "Journey"], ["reflect", "Reflect"], ["more", "More"]];
-  var SECTION_OF = { today: "today", day: "journey", compass: "compass", pillars: "compass", pillar: "compass", journey: "journey", library: "journey", reflect: "reflect", more: "more" };
+  var SECTION_OF = { practice: "today", today: "today", day: "journey", compass: "compass", pillars: "compass", pillar: "compass", journey: "journey", library: "journey", reflect: "reflect", more: "more" };
   var nav = document.getElementById("tabbar");
   NAV.forEach(function (n) {
     nav.appendChild(el("a", { href: "#/" + n[0], "data-tab": n[0] }, icon(n[0] === "compass" ? "compass" : n[0]), el("span", { text: n[1] })));
   });
-  var lastHash = null;
+  var lastHash = null, prevRoute = null, curRoute = null;
   function render() {
-    var h = (location.hash || "#/today").replace(/^#\/?/, "").split("/");
+    /* "#/practice/evening#prayer": route, then an optional in-page anchor */
+    var raw = (location.hash || "#/today").replace(/^#\/?/, ""), anchor = null, k = raw.indexOf("#");
+    if (k >= 0) { anchor = raw.slice(k + 1); raw = raw.slice(0, k); }
+    var h = raw.split("/");
     var r = h[0] || "today", out;
+    if (location.hash !== lastHash) { prevRoute = curRoute; curRoute = r; }
     if (r !== "today") document.body.dataset.mode = "";
     switch (r) {
       case "today": out = viewToday(); break;
+      case "practice": out = viewPractice(h[1]); break;
       case "day": out = viewDay(h[1]); break;
       case "compass": out = viewCompass(h[1]); break;
       case "pillars": out = viewPillars(); break;
@@ -944,12 +1019,28 @@
     var h1 = app.querySelector("h1");
     document.title = (h1 && r !== "today" ? h1.textContent + " · " : "") + "My Daily Compass";
     if (location.hash !== lastHash) {
-      window.scrollTo(0, 0);
-      if (lastHash !== null && h1) h1.focus({ preventScroll: true });
+      var target = anchor && document.getElementById(anchor);
+      var col = r === "today" && returnPillar && (prevRoute === "pillar" || prevRoute === "pillars") ? app.querySelector('.columns a[data-pillar="' + returnPillar + '"]') : null;
+      if (target) {
+        target.scrollIntoView();
+        var th = target.querySelector("h2"); if (th) { th.setAttribute("tabindex", "-1"); th.focus({ preventScroll: true }); }
+      } else if (col) {
+        col.scrollIntoView({ block: "center" }); col.focus({ preventScroll: true }); /* back on Today: keyboard lands on the column I opened */
+      } else {
+        window.scrollTo(0, 0);
+        if (lastHash !== null && h1) h1.focus({ preventScroll: true });
+      }
+      if (r === "today") returnPillar = null;
       lastHash = location.hash;
     }
   }
-  window.addEventListener("hashchange", function () { viewMode = null; render(); });
+  /* remember which column was opened from Today so focus can return to it */
+  app.addEventListener("click", function (ev) {
+    var a = ev.target.closest && ev.target.closest(".columns a[data-pillar], .pillar-mini a");
+    if (a && curRoute === "today") returnPillar = a.dataset.pillar || (a.getAttribute("href") || "").split("/").pop();
+  });
+  /* The manual Morning/Evening choice lasts until the day changes, so opening a pillar and coming back keeps it. */
+  window.addEventListener("hashchange", function () { render(); });
 
   /* ---------------- midnight / resume refresh ---------------- */
   var shownDay = iso(now()), shownMode = currentMode(now()), midnightT;
