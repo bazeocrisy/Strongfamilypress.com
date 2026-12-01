@@ -48,7 +48,7 @@ async function noOverflow(page) {
         bad.push(n.tagName + "." + n.className + " " + Math.round(r.left) + ".." + Math.round(r.right));
     });
     document.querySelectorAll(".col-name, .col-sub, .tile-title, .btn, .tabbar span, h1, h2").forEach(n => {
-      if (n.offsetParent && n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).overflow !== "visible") bad.push("clipped " + n.className + " " + n.textContent.slice(0, 20));
+      if (n.offsetParent && !n.classList.contains("sr-only") && n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).overflow !== "visible") bad.push("clipped " + n.className + " " + n.textContent.slice(0, 20));
       if (n.offsetParent && n.classList.contains("col-name") && n.scrollWidth > n.parentElement.clientWidth + 1) bad.push("col-name wider than column: " + n.textContent);
     });
     return bad.slice(0, 5);
@@ -69,8 +69,8 @@ async function noOverflow(page) {
   });
   await t("PRIV-01", "no request leaves the origin; no data transmitted", async () => {
     const { ctx, page } = await fresh(browser, { time: at(2026, 11, 30, 7) });
-    await go(page);
-    await page.fill(".jform textarea", "private test entry");
+    await go(page, "#/practice/morning");
+    await page.fill(".jform textarea >> nth=0", "private test entry");
     await page.click(".jform button[type=submit]");
     for (const h of ["#/compass", "#/journey", "#/reflect", "#/more", "#/pillar/faith", "#/library"]) await hashTo(page, h);
     const foreign = page.__requests.filter(u => !u.startsWith(BASE) && !u.startsWith("data:") && !u.startsWith("blob:"));
@@ -97,7 +97,7 @@ async function noOverflow(page) {
       await page.click(".seg-btn >> text=Morning");
       const local = await page.evaluate(() => { const d = new Date(); return String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); });
       const dv = await devFor(page, local);
-      const title = await page.textContent("#dv-h");
+      const title = await page.textContent("#word-h");
       assert(title === dv.title, tz + ": shows " + title + " expected " + dv.title + " for " + local);
       out.push(tz + "=" + local); await ctx.close();
     }
@@ -107,7 +107,7 @@ async function noOverflow(page) {
     const { ctx, page } = await fresh(browser, { time: at(2028, 2, 29, 7) });
     await go(page);
     const dv = await devFor(page, "02-29");
-    assert((await page.textContent("#dv-h")) === dv.title, "leap title");
+    assert((await page.textContent("#word-h")) === dv.title, "leap title");
     await ctx.close(); return dv.title;
   });
   await t("DATE-03", "non-leap 2027-02-28 then next day is March 1", async () => {
@@ -115,11 +115,11 @@ async function noOverflow(page) {
     await go(page);
     const a = await devFor(page, "02-28"), b = await devFor(page, "03-01");
     await hashTo(page, "#/today");
-    // evening view after 5 pm shows the review title link
-    assert((await page.textContent(".review-title")) === a.title, "Feb 28 evening review");
+    assert(/Evening/.test(await page.textContent("#pe-h")), "evening view at 23:59");
+    assert((await page.textContent("#word-h")) === a.title, "Feb 28 title");
     await page.clock.runFor(20000);
     await page.waitForTimeout(50);
-    const now = await page.textContent(".review-title");
+    const now = await page.textContent("#word-h");
     assert(now === b.title, "after midnight shows " + now + " expected " + b.title);
     await ctx.close(); return "rolled over to " + b.title;
   });
@@ -135,17 +135,17 @@ async function noOverflow(page) {
     await page.evaluate(() => window.dispatchEvent(new Event("focus")));
     await page.waitForTimeout(50);
     const j4 = await devFor(page, "01-04");
-    assert((await page.textContent("#dv-h")) === j4.title, "resume did not refresh");
+    assert((await page.textContent("#word-h")) === j4.title, "resume did not refresh");
     await ctx.close(); return "Jan 1 then Jan 4 after resume";
   });
   await t("DATE-05", "morning before 5 pm, evening from 5 pm, manual switch", async () => {
     const { ctx, page } = await fresh(browser, { time: at(2026, 6, 1, 16, 59) });
     await go(page);
-    assert(await page.isVisible("#dv-h"), "morning view at 16:59");
+    assert((await page.textContent("#pe-h")) === "Morning practice", "morning view at 16:59");
     await page.clock.runFor(31 * 60 * 1000); await page.waitForTimeout(50);
-    assert(await page.isVisible(".review-title"), "evening view after 17:00");
+    assert((await page.textContent("#pe-h")) === "Evening practice", "evening view after 17:00");
     await page.click(".seg-btn >> text=Morning");
-    assert(await page.isVisible("#dv-h"), "manual morning");
+    assert((await page.textContent("#pe-h")) === "Morning practice", "manual morning");
     await ctx.close(); return "auto + manual mode";
   });
   await t("DATE-06", "previous/next day navigation walks the 366-day cycle", async () => {
@@ -188,6 +188,8 @@ async function noOverflow(page) {
       const want = await page.evaluate(i => DC.pillars.find(p => p.id === i).title, id);
       assert(title === want, id + " → " + title);
       const steps = await page.$$eval(".steps li", l => l.length); assert(steps >= 6, id + " steps " + steps);
+      const firstSection = await page.$eval(".pillar-hero + section h2", h => h.textContent);
+      assert(firstSection === "What I can do", id + " first section is " + firstSection);
     }
     await page.click(".day-nav a >> nth=2"); assert(page.url().endsWith("#/pillar/faith"), "legacy next → faith");
     await ctx.close(); return "7/7 columns";
@@ -222,22 +224,145 @@ async function noOverflow(page) {
     await ctx.close(); return n + " expandables; focus → H1";
   });
 
+  /* ---------- Today as a personal dashboard ---------- */
+  await t("DASH-01", "Today order in Morning and Evening at phone and desktop: header → who I am → house → Scripture → practice", async () => {
+    const out = [];
+    for (const [w, h] of [[320, 640], [390, 844], [1280, 900]]) for (const hour of [8, 20]) {
+      const { ctx, page } = await fresh(browser, { ctx: { viewport: { width: w, height: h } }, time: at(2026, 12, 1, hour) });
+      await go(page);
+      const r = await page.evaluate(() => {
+        const sel = [".today-head", ".who", ".today-house", ".word", ".practice-entry"];
+        const tops = sel.map(s => { const n = document.querySelector("#app " + s); return n ? n.getBoundingClientRect().top + scrollY : -1; });
+        return { tops, declare: document.querySelector(".who-declare").textContent, mission: document.querySelector(".who-mission").textContent,
+          houseTop: document.querySelector(".house").getBoundingClientRect().top, practice: document.querySelector("#pe-h").textContent,
+          action: document.querySelector(".one-thing .action-text").textContent, ref: document.querySelector(".word cite").textContent,
+          dv: document.querySelector('.word a.btn[href^="#/day/"]').getAttribute("href"), forms: document.querySelectorAll("#app .jform").length };
+      });
+      assert(r.tops.every((v, i) => v >= 0 && (i === 0 || v > r.tops[i - 1])), w + "@" + hour + " order " + r.tops.join(","));
+      const C = await page.evaluate(() => DC.content);
+      assert(r.declare === C.declaration[0], "declaration verbatim");
+      assert(await page.textContent(".who-affirm") === "My personal identity is powerful.", "owner's affirmation line");
+      assert(r.mission.indexOf(C.mission[0].split(", pursuing")[0]) >= 0, "mission excerpt is the approved wording");
+      assert(r.practice === (hour === 8 ? "Morning practice" : "Evening practice"), "practice " + r.practice);
+      const dv = await devFor(page, "12-01");
+      assert(r.action === dv.action && r.ref.indexOf(dv.ref) === 0 && r.dv === "#/day/12-01", "Scripture card content");
+      assert(r.forms === 0, "no long form on Today");
+      if (w === 390) assert(r.houseTop < h * 0.6, "house starts in the top 60% of a 390×844 screen: " + r.houseTop);
+      out.push(w + "/" + (hour === 8 ? "am" : "pm") + " house@" + Math.round(r.houseTop));
+      await ctx.close();
+    }
+    return out.join(", ");
+  });
+  await t("DASH-02", "keyboard: open a column from Today, return to Today with focus on that column and the chosen mode kept", async () => {
+    const { ctx, page } = await fresh(browser, { time: at(2026, 12, 1, 9) });
+    await go(page);
+    await page.click(".seg-btn >> text=Evening");
+    await page.focus('.columns a[data-pillar="fatherhood"]'); await page.keyboard.press("Enter");
+    await page.waitForSelector(".pillar-hero h1");
+    assert((await page.textContent(".pillar-hero h1")) === "My Fatherhood", "opened fatherhood");
+    assert((await page.textContent(".crumbs a")).trim() === "Today", "crumb returns to Today");
+    await page.focus(".crumbs a"); await page.keyboard.press("Enter");
+    await page.waitForSelector(".today-house");
+    const f = await page.evaluate(() => document.activeElement.dataset.pillar);
+    assert(f === "fatherhood", "focus returned to " + f);
+    assert((await page.textContent("#pe-h")) === "Evening practice", "manual Evening kept");
+    const outline = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
+    assert(outline !== "none", "visible focus indicator on column");
+    const names = await page.$$eval(".columns a", l => l.map(a => a.getAttribute("aria-label")));
+    assert(names.length === 7 && names.every(n => /^Pillar \d: My /.test(n)), "accessible names");
+    await ctx.close(); return "fatherhood → Today, focus restored, outline " + outline;
+  });
+  await t("DASH-03", "Today → Open evening reflection → save sample → reload → same record (no duplicates), shown in Reflect", async () => {
+    const { ctx, page } = await fresh(browser, { time: at(2026, 12, 1, 20) });
+    await go(page);
+    await page.click("text=Open evening reflection");
+    await page.waitForSelector(".jform");
+    assert(page.url().endsWith("#/practice/evening"), page.url());
+    await page.fill(".jform textarea >> nth=0", "TEST DATA: grateful for a quiet walk");
+    await page.click(".choices >> nth=0 >> label >> text=Yes");
+    const last = await page.$$eval(".jform textarea", l => l.length);
+    await page.fill(`.jform textarea >> nth=${last - 1}`, "TEST DATA: call a friend tomorrow");
+    await page.click(".jform button[type=submit]");
+    await page.reload(); await page.waitForSelector(".jform");
+    assert((await page.inputValue(".jform textarea >> nth=0")) === "TEST DATA: grateful for a quiet walk", "gratitude persisted");
+    assert((await page.inputValue(`.jform textarea >> nth=${last - 1}`)) === "TEST DATA: call a friend tomorrow", "intention persisted");
+    await page.fill(".jform textarea >> nth=1", "TEST DATA: second save"); await page.click(".jform button[type=submit]");
+    const st = JSON.parse(await page.evaluate(() => localStorage.getItem("dailyCompass.v1")));
+    const ev = st.journal.filter(e => e.type === "evening" && e.date === "2026-12-01");
+    assert(ev.length === 1, "one evening record, got " + ev.length);
+    await go(page, "#/today"); assert(/Started tonight/.test(await page.textContent(".practice-entry")), "Today shows saved state");
+    await go(page, "#/reflect"); assert(/grateful for a quiet walk/.test(await page.textContent(".entries")), "listed in Reflect");
+    await page.click(".entries a"); await page.click('a.btn:has-text("Edit")'); await page.waitForSelector(".jform");
+    assert((await page.inputValue(".jform textarea >> nth=0")) === "TEST DATA: grateful for a quiet walk", "Reflect edits the same record");
+    await ctx.close(); return "1 record, persisted, visible in Reflect";
+  });
+  await t("DASH-04", "an entry saved by the previous version's Today form opens in the new practice page", async () => {
+    const { ctx, page } = await fresh(browser, { time: at(2026, 12, 1, 7) });
+    await go(page);
+    await page.evaluate(() => localStorage.setItem("dailyCompass.v1", JSON.stringify({ settings: { theme: "system", textSize: "normal", mode: "auto" }, journal: [
+      { id: "legacy-entry-1", type: "morning", date: "2026-12-01", created: 1, updated: 1, items: [{ q: "What am I grateful for?", a: "saved before the redesign" }, { q: "How can I be intentional today?", a: "" }, { q: "What deserves my attention?", a: "" }, { q: "What should I surrender to God?", a: "" }] }] })));
+    await page.goto(APP + "#/practice/morning"); await page.reload(); await page.waitForSelector(".jform"); /* a real reload, so storage is read fresh */
+    assert((await page.inputValue(".jform textarea >> nth=0")) === "saved before the redesign", "old record loads");
+    await ctx.close(); return "existing record reused";
+  });
+  await t("DASH-05", "morning practice: prayer anchor, ten-minute guide, intention form; evening practice: prayer and tomorrow's intention", async () => {
+    const { ctx, page } = await fresh(browser, { time: at(2026, 12, 1, 7) });
+    await go(page);
+    await page.click(".practice-entry >> text=Morning prayer");
+    await page.waitForSelector("#prayer");
+    assert(page.url().endsWith("#/practice/morning#prayer"), page.url());
+    const inView = await page.evaluate(() => { const r = document.getElementById("prayer").getBoundingClientRect(); return r.top >= -2 && r.top < innerHeight; });
+    assert(inView, "prayer scrolled into view");
+    const prayer = await page.textContent("#prayer .prayer-text");
+    assert(/Thank You for another day of life/.test(prayer), "approved morning prayer");
+    assert(await page.isVisible("text=A ten-minute rhythm"), "rhythm");
+    await go(page, "#/practice/evening");
+    assert(/carrying me through another day/.test(await page.textContent("#prayer")), "approved evening prayer");
+    assert(/Tomorrow’s intention/.test(await page.textContent(".jform")), "tomorrow's intention field");
+    await ctx.close(); return "anchors and content OK";
+  });
+  await t("DASH-06", "direct links load on a cold start: devotional, Feb 29, pillar, Journey archive, month, practice", async () => {
+    const out = [];
+    for (const [hash, check] of [["#/day/02-29", "My Times in Thy Hand"], ["#/day/07-04", null], ["#/pillar/legacy", "My Memories and Legacy"], ["#/journey", "Journey"], ["#/journey/02", "February"], ["#/practice/evening", "Evening reflection"]]) {
+      const { ctx, page } = await fresh(browser, { time: at(2026, 12, 1, 9) });
+      await page.goto(APP + hash); await page.waitForSelector("#app h1");
+      const h1 = await page.textContent("#app h1");
+      if (check) assert(h1 === check, hash + " → " + h1);
+      if (hash === "#/journey/02") assert((await page.$$eval(".day-list li", l => l.length)) === 29, "February lists 29 days");
+      out.push(hash); await ctx.close();
+    }
+    return out.join(" ");
+  });
+  await t("DASH-07", "calm column glow runs normally and stops with reduced motion", async () => {
+    const a = await fresh(browser);
+    await go(a.page);
+    const on = await a.page.$eval(".column a", n => getComputedStyle(n, "::after").animationName);
+    await a.ctx.close();
+    const b = await fresh(browser, { ctx: { reducedMotion: "reduce" } });
+    await go(b.page);
+    const off = await b.page.$eval(".column a", n => getComputedStyle(n, "::after").animationName);
+    await b.ctx.close();
+    assert(on === "pillar-glow" && off === "none", on + " / " + off);
+    return "normal=" + on + ", reduced=" + off;
+  });
+
   /* ---------- journal ---------- */
   await t("JRN-01", "morning reflection saves, survives reload, appears in Reflect", async () => {
     const { ctx, page } = await fresh(browser, { time: at(2026, 5, 10, 7) });
-    await go(page);
+    await go(page, "#/practice/morning");
     await page.fill(".jform textarea >> nth=0", "Grateful for quiet coffee.");
     await page.click(".jform button[type=submit]");
     assert(/Saved on this device/.test(await page.textContent(".save-status")), "status");
-    await page.reload(); await page.waitForSelector("#dv-h");
+    await page.reload(); await page.waitForSelector(".jform");
     assert((await page.inputValue(".jform textarea >> nth=0")) === "Grateful for quiet coffee.", "persisted");
+    await go(page, "#/today"); assert(/Written this morning/.test(await page.textContent(".practice-entry")), "Today notes the saved morning entry");
     await hashTo(page, "#/reflect");
     assert((await page.$$eval(".entries a", l => l.length)) === 1, "listed");
     await ctx.close(); return "persisted across reload";
   });
   await t("JRN-02", "evening Yes/Somewhat/Needs Attention optional, never scored; clear works", async () => {
     const { ctx, page } = await fresh(browser, { time: at(2026, 5, 10, 20) });
-    await go(page);
+    await go(page, "#/practice/evening");
     const groups = await page.$$eval(".choices", l => l.length); assert(groups === 7, "choice groups " + groups);
     await page.click(".choices >> nth=0 >> label >> text=Somewhat");
     await page.click(".choices >> nth=1 >> label >> text=Needs Attention");
@@ -356,10 +481,10 @@ async function noOverflow(page) {
     const img = path.join(__dirname, "..", "icons", "icon-512.png");
     await page.setInputFiles("#pfile", img);
     await page.waitForFunction(() => /saved/.test(document.querySelector(".save-status") && document.querySelector(".save-status").textContent || "") || document.querySelector(".portrait img"));
-    await go(page, "#/today"); await page.waitForSelector(".portrait img");
-    assert((await page.getAttribute(".portrait img", "src")).startsWith("blob:"), "blob url");
+    await go(page, "#/today"); await page.waitForSelector(".head-portrait");
+    assert((await page.getAttribute(".head-portrait", "src")).startsWith("blob:"), "blob url");
     await go(page, "#/more/portrait"); await page.click("text=Remove portrait"); await page.waitForTimeout(200);
-    await go(page, "#/today"); assert(await page.isVisible(".portrait-empty"), "removed");
+    await go(page, "#/today"); assert(!(await page.$(".head-portrait")), "removed");
     await ctx.close(); return "blob: URL, removed";
   });
 
@@ -423,7 +548,7 @@ async function noOverflow(page) {
 
   /* ---------- visual / responsive ---------- */
   const widths = [[320, 640], [375, 812], [390, 844], [430, 932], [768, 1024], [1280, 900]];
-  const routes = [["today-morning", "", 8], ["today-evening", "", 20], ["compass", "#/compass", 8], ["pillars", "#/pillars", 8], ["pillar-health", "#/pillar/health", 8],
+  const routes = [["today-morning", "", 8], ["today-evening", "", 20], ["practice-morning", "#/practice/morning", 8], ["practice-evening", "#/practice/evening", 20], ["compass", "#/compass", 8], ["pillars", "#/pillars", 8], ["pillar-health", "#/pillar/health", 8],
     ["identity", "#/compass/identity", 8], ["journey", "#/journey", 8], ["month", "#/journey/02", 8], ["day", "#/day/02-29", 8], ["reflect", "#/reflect/new/evening", 8],
     ["library", "#/library", 8], ["more-data", "#/more/data", 8], ["foundation", "#/compass/foundation", 8]];
   await t("VIS-01", "no horizontal overflow or off-screen elements at 320/375/390/430/768/1280 px (light and dark)", async () => {
@@ -434,7 +559,8 @@ async function noOverflow(page) {
         await page.clock.setFixedTime(at(2026, 11, 30, hour));
         await go(page, hash || "#/today"); await page.evaluate(() => document.fonts.ready);
         await page.evaluate(() => document.querySelectorAll("details").forEach(d => d.open = true));
-        if (name === "today-evening") assert(await page.isVisible(".review-title"), "evening view not shown for " + name);
+        if (name === "today-evening") assert((await page.textContent("#pe-h")) === "Evening practice", "evening view not shown for " + name);
+        if (name === "today-morning") assert((await page.textContent("#pe-h")) === "Morning practice", "morning view not shown for " + name);
         const bad = await noOverflow(page); if (bad.length) issues.push(`${scheme} ${w} ${name}: ${bad.join("; ")}`);
         if (scheme === "light" || ["today-morning", "today-evening", "pillars", "pillar-health"].includes(name)) {
           await page.evaluate(() => document.querySelectorAll("details").forEach(d => d.open = false));
@@ -453,7 +579,7 @@ async function noOverflow(page) {
     const small = [];
     for (const hash of ["#/today", "#/pillars", "#/reflect", "#/more/appearance", "#/journey/03", "#/day/03-03"]) {
       await go(page, hash);
-      const s = await page.evaluate(() => [...document.querySelectorAll(".btn, .tabbar a, .column a, .choice label, .seg-btn, .back, summary, .tile, .day-list a, .entries a, .chip, .linkish")]
+      const s = await page.evaluate(() => [...document.querySelectorAll(".btn, .tabbar a, .column a, .choice label, .seg-btn, .back, summary, .tile, .day-list a, .entries a, .chip, .linkish, .pillar-mini a, .who-links a, .foundation")]
         .filter(n => n.offsetParent).map(n => { const r = n.getBoundingClientRect(); return { t: n.className + ":" + n.textContent.trim().slice(0, 20), h: r.height, w: r.width }; })
         .filter(x => x.h < 44 && !/chip/.test(x.t) || x.w < 44));
       s.forEach(x => small.push(hash + " " + x.t + " " + Math.round(x.w) + "x" + Math.round(x.h)));
@@ -481,7 +607,7 @@ async function noOverflow(page) {
     const all = [];
     for (const scheme of ["light", "dark"]) {
       const { ctx, page } = await fresh(browser, { ctx: { colorScheme: scheme, bypassCSP: true } });
-      for (const [hash, hour] of [["#/today", 8], ["#/today", 20], ["#/pillars", 8], ["#/pillar/fatherhood", 8], ["#/compass/foundation", 8], ["#/journey/05", 8], ["#/reflect/new/weekly", 8], ["#/more/data", 8], ["#/library", 8], ["#/compass/decisions", 8]]) {
+      for (const [hash, hour] of [["#/today", 8], ["#/today", 20], ["#/practice/morning", 8], ["#/practice/evening", 20], ["#/pillars", 8], ["#/pillar/fatherhood", 8], ["#/compass/foundation", 8], ["#/journey/05", 8], ["#/reflect/new/weekly", 8], ["#/more/data", 8], ["#/library", 8], ["#/compass/decisions", 8]]) {
         await page.clock.setFixedTime(at(2026, 11, 30, hour));
         await go(page, hash); await page.evaluate(() => document.querySelectorAll("details").forEach(d => d.open = true));
         await page.addScriptTag({ content: AXE });
@@ -492,7 +618,7 @@ async function noOverflow(page) {
       await ctx.close();
     }
     assert(!all.length, all.join("\n"));
-    return "20 page/theme combinations clean";
+    return "24 page/theme combinations clean";
   });
 
   /* ---------- regression ---------- */

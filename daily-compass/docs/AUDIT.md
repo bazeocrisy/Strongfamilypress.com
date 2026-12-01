@@ -1,5 +1,7 @@
 # Self-audit, privacy and security report, limitations
 
+> **Revision 2 (December 2026):** Today was redesigned as a personal dashboard. See `REVISION-2-DASHBOARD.md`. Latest results: 13/13 data and 38/38 end-to-end tests pass. The sections below describe the original release audit.
+
 Date of audit: 30 November 2026.
 
 Environment: Linux, Chromium via Playwright 1.63, Python 3, Node.

@@ -2,7 +2,7 @@
 
 Sources: `01-MASTER-PROMPT.md` (**M**, which takes precedence) and `02-IMPLEMENTATION-BRIEF.md` (**B**).
 
-Test IDs refer to `tests/data.test.js` (DATA-…) and `tests/e2e.test.js` (everything else). Results are in `test-results-data.json` and `test-results-e2e.json`. The final run had **13/13 data and 31/31 end-to-end tests passing**.
+Test IDs refer to `tests/data.test.js` (DATA-…) and `tests/e2e.test.js` (everything else). Results are in `test-results-data.json` and `test-results-e2e.json`. Revision 2 run: **13/13 data and 38/38 end-to-end tests passing**.
 
 Method key:
 - **A** = automated test
@@ -34,7 +34,7 @@ Method key:
 | R-20 | Twelve affirmations (M) | `#/compass/affirmations` | A · DATA-10 | Pass |
 | R-21 | 366 records incl. Feb 29; unique title, monthly theme, pillar, verse, context, explanation, application, example, prayer, reflection, action (M, B) | `content/devotionals-01..12.json` | A · DATA-01…05, 09; NAV-01 | Pass: 366 unique titles, 366 unique non-overlapping passages, every month covers all 7 pillars |
 | R-22 | Monthly themes per brief (B) | `content.monthThemes`; build checks the theme per record | A · build | Pass |
-| R-23 | Morning order: greeting, local date, portrait, identity, scripture, devotional, prayer, action, house, motto, optional reflection (M) | `morning()` | A · APP-01; V | Pass. The optional ten-minute guide sits between identity and scripture |
+| R-23 | Morning order (M). **Superseded by R-51** (owner revision 2): the house now comes before reading; the devotional, prayer and reflection are one tap away | `viewToday()`, `viewPractice()` | A · DASH-01 | Pass |
 | R-24 | Ten-minute guide 1/1/2/2/2/2, no mandatory timer; 4 morning questions (M) | `content.tenMinutes`, `morningQuestions` | I; V | Pass, no timer |
 | R-25 | Decision filter, 8 questions + note; work, family, business and conflict examples (M) | `#/compass/decisions` | A · DATA-08 | Pass |
 | R-26 | Emotional maturity: 12 scenarios with example, constructive response, scripture, action; no tolerating mistreatment (M) | `#/compass/maturity` + note | A · DATA-08; I | Pass |
@@ -62,3 +62,19 @@ Method key:
 | R-48 | Security: safe imports and rendering, scoped worker, no secrets (M) | `textContent`-only rendering, import whitelist | A · SEC-01, SEC-02, DATA-IO-02, PWA-03 | Pass |
 | R-49 | Compass icon from vector; don't upscale tiny crops (B) | `icons/icon.svg` → PNGs | I | Pass; only small crops used at native size |
 | R-50 | Deliverables: docs, screenshots, tests, evidence, inventory, limitations, iPhone instructions, URL, owner tests (M) | `docs/`, `README.md` | I | Pass |
+
+## Revision 2: Today as a personal dashboard (owner request, December 2026)
+
+| ID | Requirement | Implementation | Method · test | Result / limitation |
+|---|---|---|---|---|
+| R-51 | Today order in both modes: compact header → identity and mission → house → Scripture, title and one optional action → short practice entry; the house before any long reading or form | `viewToday()` | A · DASH-01; V | Pass at 320, 390 and 1280 px, morning and evening |
+| R-52 | Identity and mission use exact approved wording, first person; an excerpt links to the full text | `whoIAm()` | A · DASH-01 | Pass. "My personal identity is powerful" was not found in approved text, so it was not added (flagged) |
+| R-53 | The full devotional is one tap away; the action is optional | `todayWord()` → `#/day/MM-DD` | A · DASH-01 | Pass |
+| R-54 | Morning: access to the morning prayer and intention. Evening: one prompt plus "Open evening reflection"; the full form, journal, evening prayer and tomorrow's intention reachable from there | `morningEntry`, `eveningEntry`, `#/practice/*` | A · DASH-03, DASH-05 | Pass |
+| R-55 | Moved entry points reach the same feature and the same saved records | One record per type and date via `findEntry` | A · DASH-03, DASH-04, JRN-01, JRN-02 | Pass |
+| R-56 | House: deep purple and gold dominant, recognisable pillars, short readable labels; compact labels plus an accessible list on narrow screens; "God — My Foundation" prominent with Scripture, prayer, wisdom and obedience visibly beneath the pillars | `house()`, CSS `/* house */` | A · VIS-01, VIS-02, A11Y-01; V | Pass. Columns are about 37 px wide at 320 px, with full-size list targets below |
+| R-57 | A calm glow that respects reduced motion | `@keyframes pillar-glow` | A · DASH-07, VIS-04 | Pass |
+| R-58 | Columns open the pillar; keyboard focus and accessible names kept; easy return to Today | `data-pillar`, `returnPillar`, "Today" crumb and nav | A · NAV-02, DASH-02 | Pass |
+| R-59 | Pillar page shows "What I can do" (the existing steps) near the top | `viewPillar()` | A · NAV-02 | Pass. All 7 pillars have 7 steps; none missing |
+| R-60 | Pillar 4 heartbeat/nature art and Pillar 7 rooted-tree art, no people | Supplied SVGs on pillar pages; house icons updated | V | Pass. The reference came from the master prompt |
+| R-61 | Destinations, deep links, 366 devotionals, scripture, prayers, storage, install support preserved; changes only in `daily-compass/` | — | A · full suite, DASH-06; I · `git status` | Pass |

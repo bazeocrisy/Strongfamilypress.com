@@ -1,217 +1,266 @@
 {
- "when": "2026-11-30T07:58:02.939Z",
- "pass": 31,
+ "when": "2026-12-01T08:22:13.769Z",
+ "pass": 38,
  "fail": 0,
  "results": [
   {
    "id": "APP-01",
    "name": "Today loads with no console errors, no CSP violations",
    "ok": true,
-   "ms": 450,
+   "ms": 596,
    "evidence": "h1=Good morning"
   },
   {
    "id": "PRIV-01",
    "name": "no request leaves the origin; no data transmitted",
    "ok": true,
-   "ms": 187,
-   "evidence": "15 requests, all same-origin"
+   "ms": 231,
+   "evidence": "13 requests, all same-origin"
   },
   {
    "id": "SEC-01",
    "name": "CSP blocks outgoing connections (connect-src 'none')",
    "ok": true,
-   "ms": 114,
+   "ms": 128,
    "evidence": "fetch to external host blocked"
   },
   {
    "id": "DATE-01",
    "name": "local date selects matching devotional (several timezones)",
    "ok": true,
-   "ms": 851,
+   "ms": 940,
    "evidence": "America/New_York=03-01, America/Los_Angeles=02-28, Pacific/Honolulu=02-28, Asia/Tokyo=03-01, Pacific/Kiritimati=03-01"
   },
   {
    "id": "DATE-02",
    "name": "leap day 2028-02-29 shows the Feb 29 devotional",
    "ok": true,
-   "ms": 138,
+   "ms": 133,
    "evidence": "My Times in Thy Hand"
   },
   {
    "id": "DATE-03",
    "name": "non-leap 2027-02-28 then next day is March 1",
    "ok": true,
-   "ms": 215,
+   "ms": 192,
    "evidence": "rolled over to A Father Who Remembers Dust"
   },
   {
    "id": "DATE-04",
    "name": "midnight rollover Dec 31 \u2192 Jan 1 while open; resume after sleep",
    "ok": true,
-   "ms": 256,
+   "ms": 240,
    "evidence": "Jan 1 then Jan 4 after resume"
   },
   {
    "id": "DATE-05",
    "name": "morning before 5 pm, evening from 5 pm, manual switch",
    "ok": true,
-   "ms": 237,
+   "ms": 228,
    "evidence": "auto + manual mode"
   },
   {
    "id": "DATE-06",
    "name": "previous/next day navigation walks the 366-day cycle",
    "ok": true,
-   "ms": 292,
+   "ms": 278,
    "evidence": "03-01 \u2192 02-29 \u2192 02-28; 12-31 \u2192 01-01"
   },
   {
    "id": "NAV-01",
    "name": "all 366 day pages render their own title and scripture",
    "ok": true,
-   "ms": 1709,
+   "ms": 1721,
    "evidence": "366/366"
   },
   {
    "id": "NAV-02",
    "name": "house: each of the 7 columns opens its full pillar; prev/next cycle",
    "ok": true,
-   "ms": 624,
+   "ms": 714,
    "evidence": "7/7 columns"
   },
   {
    "id": "NAV-03",
    "name": "tab bar, every My Compass section, months, library, More pages",
    "ok": true,
-   "ms": 607,
+   "ms": 602,
    "evidence": "5 tabs, 11 sections, 12 months, 16 library verses, 6 settings pages"
   },
   {
    "id": "NAV-04",
    "name": "every expandable opens and closes; keyboard focus moves to heading on navigation",
    "ok": true,
-   "ms": 218,
+   "ms": 201,
    "evidence": "17 expandables; focus \u2192 H1"
+  },
+  {
+   "id": "DASH-01",
+   "name": "Today order in Morning and Evening at phone and desktop: header \u2192 who I am \u2192 house \u2192 Scripture \u2192 practice",
+   "ok": true,
+   "ms": 833,
+   "evidence": "320/am house@481, 320/pm house@481, 390/am house@453, 390/pm house@453, 1280/am house@381, 1280/pm house@381"
+  },
+  {
+   "id": "DASH-02",
+   "name": "keyboard: open a column from Today, return to Today with focus on that column and the chosen mode kept",
+   "ok": true,
+   "ms": 248,
+   "evidence": "fatherhood \u2192 Today, focus restored, outline solid"
+  },
+  {
+   "id": "DASH-03",
+   "name": "Today \u2192 Open evening reflection \u2192 save sample \u2192 reload \u2192 same record (no duplicates), shown in Reflect",
+   "ok": true,
+   "ms": 484,
+   "evidence": "1 record, persisted, visible in Reflect"
+  },
+  {
+   "id": "DASH-04",
+   "name": "an entry saved by the previous version's Today form opens in the new practice page",
+   "ok": true,
+   "ms": 173,
+   "evidence": "existing record reused"
+  },
+  {
+   "id": "DASH-05",
+   "name": "morning practice: prayer anchor, ten-minute guide, intention form; evening practice: prayer and tomorrow's intention",
+   "ok": true,
+   "ms": 194,
+   "evidence": "anchors and content OK"
+  },
+  {
+   "id": "DASH-06",
+   "name": "direct links load on a cold start: devotional, Feb 29, pillar, Journey archive, month, practice",
+   "ok": true,
+   "ms": 658,
+   "evidence": "#/day/02-29 #/day/07-04 #/pillar/legacy #/journey #/journey/02 #/practice/evening"
+  },
+  {
+   "id": "DASH-07",
+   "name": "calm column glow runs normally and stops with reduced motion",
+   "ok": true,
+   "ms": 229,
+   "evidence": "normal=pillar-glow, reduced=none"
   },
   {
    "id": "JRN-01",
    "name": "morning reflection saves, survives reload, appears in Reflect",
    "ok": true,
-   "ms": 242,
+   "ms": 215,
    "evidence": "persisted across reload"
   },
   {
    "id": "JRN-02",
    "name": "evening Yes/Somewhat/Needs Attention optional, never scored; clear works",
    "ok": true,
-   "ms": 270,
+   "ms": 243,
    "evidence": "1 choice stored, no totals"
   },
   {
    "id": "JRN-03",
    "name": "create weekly, monthly, general; browse, filter, search, edit, delete with confirmation",
    "ok": true,
-   "ms": 728,
+   "ms": 700,
    "evidence": "weekly/monthly/general CRUD"
   },
   {
    "id": "SEC-02",
    "name": "user text is rendered as text, never as HTML",
    "ok": true,
-   "ms": 210,
+   "ms": 185,
    "evidence": "payload shown literally"
   },
   {
    "id": "DATA-IO-01",
    "name": "export \u2192 delete all (confirmed) \u2192 import with merge restores entries",
    "ok": true,
-   "ms": 766,
+   "ms": 719,
    "evidence": "backup file exported and re-imported"
   },
   {
    "id": "DATA-IO-02",
    "name": "invalid, foreign and hostile imports are rejected or sanitised; cancel changes nothing",
    "ok": true,
-   "ms": 647,
+   "ms": 662,
    "evidence": "3 rejected files, 6 damaged entries skipped, settings whitelisted"
   },
   {
    "id": "SET-01",
    "name": "theme and text size apply and persist",
    "ok": true,
-   "ms": 213,
+   "ms": 217,
    "evidence": "dark + larger"
   },
   {
    "id": "SET-02",
    "name": "portrait chosen locally (IndexedDB), shown on Today, removable, not exported",
    "ok": true,
-   "ms": 450,
+   "ms": 469,
    "evidence": "blob: URL, removed"
   },
   {
    "id": "PWA-01",
    "name": "manifest valid: standalone, scope ./, 192/512/maskable icons exist",
    "ok": true,
-   "ms": 61,
+   "ms": 63,
    "evidence": "4 icons"
   },
   {
    "id": "PWA-02",
    "name": "service worker scoped to /daily-compass/, offline cold start and navigation work",
    "ok": true,
-   "ms": 415,
-   "evidence": "scope=http://localhost:8765/daily-compass/ cache=daily-compass-1.0.0-550dc4550a font=true"
+   "ms": 432,
+   "evidence": "scope=http://localhost:8765/daily-compass/ cache=daily-compass-1.0.0-bf89b79d4e font=true"
   },
   {
    "id": "PWA-03",
    "name": "service worker does not control The Mountain or the main site",
    "ok": true,
-   "ms": 539,
+   "ms": 556,
    "evidence": "not controlled outside scope"
   },
   {
    "id": "PWA-04",
    "name": "versioned cache update: new worker waits, update bar appears, old cache removed",
    "ok": true,
-   "ms": 1714,
-   "evidence": "daily-compass-1.0.0-550dc4550a \u2192 daily-compass-1.0.0-550dc4550a-next"
+   "ms": 1758,
+   "evidence": "daily-compass-1.0.0-bf89b79d4e \u2192 daily-compass-1.0.0-bf89b79d4e-next"
   },
   {
    "id": "VIS-01",
    "name": "no horizontal overflow or off-screen elements at 320/375/390/430/768/1280 px (light and dark)",
    "ok": true,
-   "ms": 7801,
-   "evidence": "102 screenshots, 156 route/width/theme checks"
+   "ms": 7691,
+   "evidence": "114 screenshots, 180 route/width/theme checks"
   },
   {
    "id": "VIS-02",
    "name": "touch targets \u2265 44px for buttons, tabs, house columns, form choices",
    "ok": true,
-   "ms": 179,
+   "ms": 143,
    "evidence": "all \u2265 44px (inline pillar chips are 32px secondary links with larger alternatives)"
   },
   {
    "id": "VIS-03",
    "name": "iPhone 13 viewport emulation in Chromium (390\u00d7844 @3x, not Safari): safe-area padding, Today renders",
    "ok": true,
-   "ms": 278,
+   "ms": 245,
    "evidence": "tabbar padding-bottom 0px (env(safe-area-inset-bottom) is 0 in emulation)"
   },
   {
    "id": "VIS-04",
    "name": "reduced motion honoured",
    "ok": true,
-   "ms": 148,
+   "ms": 108,
    "evidence": "transition 0s"
   },
   {
    "id": "A11Y-01",
    "name": "axe-core: no serious/critical violations incl. colour contrast (light, dark, evening)",
    "ok": true,
-   "ms": 11414,
-   "evidence": "20 page/theme combinations clean"
+   "ms": 13150,
+   "evidence": "24 page/theme combinations clean"
   },
   {
    "id": "REG-01",
