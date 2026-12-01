@@ -331,6 +331,44 @@ textarea:focus, input:focus, select:focus { border-color: var(--gold-text); }
 .update-bar[hidden] { display: none; }
 .update-bar .btn { border-color: #201B2B; color: #201B2B; }
 
+/* Wide screens (desktop, landscape tablet): use the space.
+   Today becomes two columns, with the house large on the right; the DOM
+   (and so the screen-reader and keyboard order) is unchanged. */
+@media (min-width: 1024px) {
+  #app { max-width: 900px; }
+  body[data-route="today"] #app { max-width: 1240px; padding-left: 32px; padding-right: 32px; }
+  .dash { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); grid-template-areas:
+      "head head" "who house" "word house" "practice house" "motto motto" "nav nav";
+    column-gap: 28px; align-items: start; }
+  .dash > .today-head { grid-area: head; margin: 0 0 20px; border-radius: var(--radius); padding: 26px 30px; }
+  .dash .today-head-inner { max-width: none; }
+  .dash > .who { grid-area: who; }
+  .dash > .today-house { grid-area: house; position: sticky; top: 16px; margin: 0 0 16px; }
+  .dash > .word { grid-area: word; }
+  .dash > .practice-entry { grid-area: practice; }
+  .dash > .motto-band { grid-area: motto; margin-top: 8px; }
+  .dash > .day-nav { grid-area: nav; max-width: 760px; margin-left: auto; margin-right: auto; width: 100%; }
+  .dash .roof { padding-top: 40px; }
+  .dash .roof-title { font-size: 2.5rem; }
+  .dash .roof-sub { font-size: .78rem; }
+  .dash .columns { gap: clamp(6px, .6vw, 12px); padding: 18px 14px 0; }
+  .dash .columns > li { min-width: 0; }
+  .dash .column a { min-height: 330px; padding: 26px 4px 26px; gap: 12px; }
+  .dash .column .col-icon { width: 36px; height: 36px; }
+  .dash .col-name { font-size: clamp(.92rem, 1.05vw, 1.22rem); }
+  .dash .col-sub { font-size: clamp(.7rem, .62vw, .86rem); }
+  .dash .col-motto { font-size: clamp(.82rem, .8vw, 1.02rem); }
+  .dash .found-title { font-size: 2.1rem; }
+  .dash .stone { font-size: .74rem; padding: 7px 12px; }
+  .dash .house-caption { font-size: .98rem; }
+  .dash .who-declare { font-size: 1.45rem; }
+  .tiles { grid-template-columns: 1fr 1fr 1fr; }
+}
+@media (min-width: 1440px) {
+  body[data-route="today"] #app { max-width: 1380px; }
+  .dash .column a { min-height: 370px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

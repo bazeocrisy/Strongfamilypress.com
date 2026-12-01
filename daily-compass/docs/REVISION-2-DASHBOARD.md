@@ -97,3 +97,24 @@ The existing suites also re-ran:
 - Safe-area spacing around the notch and home indicator.
 - Home Screen install, offline launch, and the Refresh notice after the live site updates.
 - At 320 px wide (iPhone SE first generation), each column is about 37 px wide, below the 44 px comfort target. The list directly under the house provides full-size targets there.
+
+## Revision 2.1: wide screens (desktop and landscape tablet)
+
+The owner reported that on a computer monitor Today was a narrow column. That was the phone layout capped at 760 px.
+
+From 1024 px wide, Today becomes two columns:
+
+| Left (narrower) | Right (wider) |
+|---|---|
+| Who I am, then today's Scripture, then the practice entry | The house, which stays in view while the left side scrolls |
+
+- The header, motto and day navigation span both columns.
+- The reading and keyboard order is unchanged: header, Who I am, house, Scripture, practice.
+- On wide screens the house is larger: taller columns, with the icon, name, subtitle and motto all visible and sized to the screen.
+- Other pages widen from 760 to 900 px. That keeps lines a comfortable reading length while using more of the screen.
+- Phones (below 1024 px) are unchanged.
+
+**Tests:**
+- Layout checks now also run at 1024, 1366 and 1920 px: 270 route, width and theme checks, with no overflow and no clipped column names.
+- DASH-01 now confirms the reading order at every width. On wide screens it also confirms the house sits beside Who I am, is wider, and starts near the top (154 px).
+- Results: data 13/13, end-to-end 38/38.
