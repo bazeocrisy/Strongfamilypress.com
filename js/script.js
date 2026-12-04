@@ -1,11 +1,11 @@
 /* ==========================================================================
    Strong Family Press — script.js
-   Vanilla JavaScript only. No libraries, no build step.
+   Vanilla JavaScript. No libraries, no build step.
 
-   1. Mobile navigation
-   2. Header shadow + sticky "Buy now" bar on phones
-   3. Forms -> open a pre-filled email to CONTACT_EMAIL
-   4. Gentle reveal-on-scroll
+   1. Full-screen mobile menu
+   2. Header turns solid on scroll; mobile buy bar
+   3. Forms open a pre-filled email to CONTACT_EMAIL
+   4. Reveal-on-scroll
    ========================================================================== */
 
 (function () {
@@ -14,33 +14,38 @@
   // Change this one line if the business email changes.
   var CONTACT_EMAIL = 'contact@strongfamilypress.net';
 
-  document.documentElement.classList.add('js');
+  var root = document.documentElement;
+  root.classList.add('js');
 
-  /* ---------------- 1. Mobile navigation ---------------- */
-  var toggle = document.getElementById('navToggle');
-  var nav = document.getElementById('primaryNav');
+  /* ---------------- 1. Mobile menu ---------------- */
+  var menuBtn = document.getElementById('menuBtn');
+  var panel = document.getElementById('menuPanel');
 
   function setMenu(open) {
-    nav.classList.toggle('is-open', open);
-    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (!panel) return;
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    menuBtn.querySelector('.menu-btn-label').textContent = open ? 'Close' : 'Menu';
+    document.body.classList.toggle('menu-open', open);
+    if (open) {
+      panel.hidden = false;
+      requestAnimationFrame(function () { panel.classList.add('is-open'); });
+    } else {
+      panel.classList.remove('is-open');
+      setTimeout(function () { if (!panel.classList.contains('is-open')) panel.hidden = true; }, 350);
+    }
   }
 
-  if (toggle && nav) {
-    toggle.addEventListener('click', function () {
-      setMenu(!nav.classList.contains('is-open'));
+  if (menuBtn && panel) {
+    menuBtn.addEventListener('click', function () {
+      setMenu(menuBtn.getAttribute('aria-expanded') !== 'true');
     });
-    nav.addEventListener('click', function (e) {
+    panel.addEventListener('click', function (e) {
       if (e.target.closest('a')) setMenu(false);
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+      if (e.key === 'Escape' && menuBtn.getAttribute('aria-expanded') === 'true') {
         setMenu(false);
-        toggle.focus();
-      }
-    });
-    document.addEventListener('click', function (e) {
-      if (nav.classList.contains('is-open') && !nav.contains(e.target) && !toggle.contains(e.target)) {
-        setMenu(false);
+        menuBtn.focus();
       }
     });
   }
@@ -49,44 +54,40 @@
   var header = document.getElementById('siteHeader');
   var buyBar = document.getElementById('buyBar');
   var hero = document.getElementById('top');
-  var cta = document.getElementById('contact');
-  var heroOut = false;
-  var ctaIn = false;
+  var closing = document.getElementById('contact');
+  var heroOut = false, closingIn = false;
 
-  function updateBuyBar() {
+  function onScroll() {
+    if (header) header.classList.toggle('is-solid', window.scrollY > 24);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  function updateBar() {
     if (!buyBar) return;
-    var show = heroOut && !ctaIn;
+    var show = heroOut && !closingIn;
     buyBar.classList.toggle('is-visible', show);
     buyBar.setAttribute('aria-hidden', show ? 'false' : 'true');
-    var link = buyBar.querySelector('a');
-    if (link) link.tabIndex = show ? 0 : -1;
+    var a = buyBar.querySelector('a');
+    if (a) a.tabIndex = show ? 0 : -1;
   }
 
-  window.addEventListener('scroll', function () {
-    if (header) header.classList.toggle('is-scrolled', window.scrollY > 8);
-  }, { passive: true });
-
   if ('IntersectionObserver' in window) {
-    if (hero) {
-      new IntersectionObserver(function (entries) {
-        heroOut = !entries[0].isIntersecting;
-        updateBuyBar();
-      }, { rootMargin: '-40% 0px 0px 0px' }).observe(hero);
-    }
-    if (cta) {
-      new IntersectionObserver(function (entries) {
-        ctaIn = entries[0].isIntersecting;
-        updateBuyBar();
-      }).observe(cta);
-    }
+    if (hero) new IntersectionObserver(function (en) { heroOut = !en[0].isIntersecting; updateBar(); }, { rootMargin: '-35% 0px 0px 0px' }).observe(hero);
+    if (closing) new IntersectionObserver(function (en) { closingIn = en[0].isIntersecting; updateBar(); }).observe(closing);
   }
 
   /* ---------------- 3. Forms -> pre-filled email ---------------- */
   function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
 
+  function messageFor(form) {
+    return form.querySelector('.form-message') ||
+      document.querySelector('.form-message[data-for="' + form.id + '"]');
+  }
+
   function handleForm(form, subjectFor, intro) {
     if (!form) return;
-    var msg = form.querySelector('.form-message');
+    var msg = messageFor(form);
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -101,30 +102,24 @@
 
       if (firstBad) {
         msg.className = 'form-message is-error';
-        msg.textContent = firstBad.type === 'email'
+        msg.textContent = firstBad.type === 'email' && firstBad.value.trim()
           ? 'Please enter a valid email address.'
-          : 'Please fill in your name and email.';
+          : 'Please add your name and email.';
         firstBad.focus();
         return;
       }
 
       var lines = [intro, ''];
       Array.prototype.forEach.call(form.elements, function (el) {
-        if (!el.name || !el.value.trim()) return;
-        lines.push(el.name + ': ' + el.value.trim());
+        if (el.name && el.value.trim()) lines.push(el.name + ': ' + el.value.trim());
       });
 
-      var href = 'mailto:' + CONTACT_EMAIL +
+      window.location.href = 'mailto:' + CONTACT_EMAIL +
         '?subject=' + encodeURIComponent(subjectFor(form)) +
         '&body=' + encodeURIComponent(lines.join('\n'));
 
-      window.location.href = href;
-
       msg.className = 'form-message is-ok';
-      msg.innerHTML = '';
-      msg.appendChild(document.createTextNode(
-        'Your email app should now be open with your message ready. Just press send. ' +
-        'If nothing opened, email us directly at '));
+      msg.textContent = 'Your email app should now be open with the message ready — just press send. If nothing opened, write to ';
       var a = document.createElement('a');
       a.href = 'mailto:' + CONTACT_EMAIL;
       a.textContent = CONTACT_EMAIL;
@@ -136,37 +131,39 @@
   handleForm(
     document.getElementById('assessmentForm'),
     function () { return 'Please send me the Strong Family Assessment'; },
-    'Hi Christopher, please send me the free Strong Family Assessment.'
+    'Hi Christopher, please send me the complimentary Strong Family Assessment.'
   );
 
   handleForm(
     document.getElementById('speakingForm'),
     function (f) {
       var org = f.querySelector('#spOrg').value.trim();
-      return 'Speaking inquiry' + (org ? ' — ' + org : '');
+      return 'Speaking enquiry' + (org ? ' — ' + org : '');
     },
     'Hi Christopher, I would like to ask about having you speak at our event.'
   );
 
   /* ---------------- 4. Reveal on scroll ---------------- */
+  var reveals = document.querySelectorAll('.reveal');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if ('IntersectionObserver' in window && !reduce) {
-    var targets = document.querySelectorAll('.section-head, .compare-card, .step, .phase, .buy-card, .author-photo, .talk-card, .assessment-card, .form-card');
+
+  if (!('IntersectionObserver' in window) || reduce) {
+    Array.prototype.forEach.call(reveals, function (el) { el.classList.add('is-in'); });
+  } else {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-in');
-          io.unobserve(entry.target);
-        }
+        if (!entry.isIntersecting) return;
+        var el = entry.target;
+        // stagger siblings that enter together
+        var i = Array.prototype.indexOf.call(el.parentNode.children, el);
+        el.style.transitionDelay = Math.min(i, 6) * 70 + 'ms';
+        el.classList.add('is-in');
+        io.unobserve(el);
       });
-    }, { rootMargin: '0px 0px -8% 0px' });
-    Array.prototype.forEach.call(targets, function (el) {
-      el.classList.add('reveal');
-      io.observe(el);
-    });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    Array.prototype.forEach.call(reveals, function (el) { io.observe(el); });
   }
 
-  /* Footer year */
   var y = document.getElementById('year');
   if (y) y.textContent = new Date().getFullYear();
 })();

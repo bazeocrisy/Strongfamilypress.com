@@ -43,10 +43,11 @@ This means the protection depends on filenames and folders — check your
 
 ## What's on the page (2026 redesign)
 
-Modern, mobile-first sales page: hero with buy button, the problem, the
-seven steps, why the order matters, the book + buy card ($9.99), the author,
-the free assessment, speaking, and a closing call to action. On phones a
-"Buy now" bar slides up once you scroll past the hero.
+Editorial-luxury, mobile-first sales page: hero with the book, a scrolling
+band of the seven steps, the problem, the method (tap-to-open steps), why the
+order matters, the book "product page" ($9.99), the author, the free
+assessment, speaking, and a closing call to action. On phones a slim
+"Buy — $9.99" bar slides up once you scroll past the hero.
 
 | Item | Where to change it |
 |---|---|
@@ -54,9 +55,9 @@ the free assessment, speaking, and a closing call to action. On phones a
 | Buy link | Search `index.html` for `gumroad.com/l/mmdkju` |
 | Contact email | `CONTACT_EMAIL` at the top of `js/script.js`, plus the `mailto:` links in `index.html` |
 | Author photo | `Assets/christopher-bazemore.webp` + `.jpg` (made from `Assets/Pic1.png`) |
-| Book cover | The cover is drawn in HTML/CSS (`.book3d`). When a real cover exists, add `Assets/book-cover.jpg` and swap the `.book3d-cover` contents for an `<img>` |
+| Book cover | The cover is drawn in HTML/CSS (`.book` / `.book-cover`). When a real cover exists, add `Assets/book-cover.jpg` and swap the `.book-cover` contents for an `<img>` |
 | Social preview | `Assets/social-share.jpg` (1200x630) |
-| Fonts | `fonts/` — Cormorant Garamond, self-hosted (SIL Open Font License) |
+| Fonts | `fonts/` — Cormorant Garamond (headings) and Jost (text), self-hosted, both SIL Open Font License |
 
 ### Forms
 
@@ -119,13 +120,13 @@ either way — but don't add leading slashes to any path.
 
 ## Design notes
 
-- **Colours** — deep harbor navy `#16232E`, warm paper `#F7F4EE`, brass
-  `#B07A1C` for buttons and `#8A5F14` for text accents.
-- **Type** — Cormorant Garamond (self-hosted) for headings, system sans for
-  body. No external font service is used, which keeps the site fast and
-  avoids third-party tracking.
+- **Colours** — ivory `#F5F0E8`, ink `#161513`, bronze `#85653A` for
+  accents, and warm tan `#CFB393` taken from the author photograph.
+- **Type** — Cormorant Garamond for headings, Jost for text and small
+  letter-spaced labels. Both are self-hosted: no external font service, which
+  keeps the site fast and avoids third-party tracking.
 - **The step numbering is deliberate.** The order genuinely matters in this
-  framework, so every step card carries its number.
+  framework, so every step carries its number.
 - **Accessibility** — semantic landmarks, skip link, keyboard-operable
   menu, visible focus, 48px minimum touch targets, reduced-motion support,
   no meaning conveyed by colour alone.
