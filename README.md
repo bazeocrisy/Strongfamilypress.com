@@ -13,8 +13,9 @@ dependencies. If you can edit a text file, you can edit this site.
 /
 ├── index.html          All page content
 ├── css/style.css       All styling
-├── js/script.js        Mobile menu + placeholder handling
+├── js/script.js        Mobile menu, buy bar, email forms
 ├── Assets/             Images go here
+├── fonts/              Self-hosted heading font
 ├── README.md           This file
 └── .gitignore          Keeps the manuscript out of the repo
 ```
@@ -40,57 +41,36 @@ This means the protection depends on filenames and folders — check your
 
 ---
 
-## Placeholders still in the site
+## What's on the page (2026 redesign)
 
-Every one of these appears on the page in a visible amber tag. None of them
-should still be there at launch.
+Modern, mobile-first sales page: hero with buy button, the problem, the
+seven steps, why the order matters, the book + buy card ($9.99), the author,
+the free assessment, speaking, and a closing call to action. On phones a
+"Buy now" bar slides up once you scroll past the hero.
 
-| Placeholder | What's needed | Blocks |
-|---|---|---|
-| `[BOOK PRICE NEEDED]` | Price shown on Gumroad | Book section |
-| `[PRINT AVAILABILITY NEEDS CONFIRMATION]` | Is there a paperback? | Book section |
-| `[BOOK COVER IMAGE NEEDED]` | Cover artwork | Book section |
-| `[AUTHOR PHOTO NEEDED]` | Verified photograph | Author section |
-| `[EMAIL PLATFORM NEEDED]` | Email service | Lead capture |
-| `[LEAD MAGNET FILE NEEDED]` | The assessment itself | Lead capture |
-| `[EMAIL CONSENT WORDING NEEDED]` | Consent text | Legal |
-| `[SPEAKING FORM SERVICE NEEDED]` | Form service | **All speaking leads** |
-| `[SPEAKING AVAILABILITY NEEDS CONFIRMATION]` | Virtual? Travel? | Speaking section |
-| `[BUDGET BRACKETS NEEDED]` | Budget ranges | Speaking form |
-| `[BUSINESS EMAIL CONFIRMATION NEEDED]` | Correct address | Contact |
-| `[PRIVACY POLICY NEEDED]` | Policy page | Legal, required once forms collect data |
-| `[TERMS OF USE NEEDED]` | Terms page | Legal |
-| `[SOCIAL SHARE IMAGE NEEDED]` | 1200×630 image | Link previews |
-| `[FAVICON NEEDED]` | Site icon | Browser tab |
+| Item | Where to change it |
+|---|---|
+| Price ($9.99) | Search `index.html` for `9.99` (also in the structured data at the bottom) |
+| Buy link | Search `index.html` for `gumroad.com/l/mmdkju` |
+| Contact email | `CONTACT_EMAIL` at the top of `js/script.js`, plus the `mailto:` links in `index.html` |
+| Author photo | `Assets/christopher-bazemore.webp` + `.jpg` (made from `Assets/Pic1.png`) |
+| Book cover | The cover is drawn in HTML/CSS (`.book3d`). When a real cover exists, add `Assets/book-cover.jpg` and swap the `.book3d-cover` contents for an `<img>` |
+| Social preview | `Assets/social-share.jpg` (1200x630) |
+| Fonts | `fonts/` — Cormorant Garamond, self-hosted (SIL Open Font License) |
 
----
+### Forms
 
-## How to make things work
+Both forms (free assessment and speaking inquiry) open the visitor's email
+app with a pre-filled message to `contact@strongfamilypress.net`. Nothing is
+stored on the site. To switch to a form service later (e.g. Formspree), give
+the `<form>` an `action` and `method="POST"` and remove its `id` so the
+script stops handling it.
 
-### The book purchase buttons are live
+### Still to do
 
-Both "Get the eBook" buttons point to Gumroad:
-`https://bazeocrisy.gumroad.com/l/mmdkju`
-They carry `data-track="book_purchase_click"` so analytics can pick them up
-without further edits.
-
-### Connect the speaking form
-
-Add `action` and `method` to the `<form data-guard="speaking">` tag, remove
-the `data-guard` attribute, remove `aria-disabled` from its submit button,
-and delete the `.form-status` banner above it.
-
-### Connect the email sign-up
-
-Replace the `<form data-guard="assessment">` with the embed code from the
-chosen email platform.
-
-### Add analytics
-
-None is installed. **Nothing on this site is being measured today.** Once a
-provider is chosen, paste its snippet before `</head>` and track:
-book purchase clicks, speaking inquiry submissions, email sign-ups,
-assessment completions, and speaking-section views.
+- Confirm `contact@strongfamilypress.net` exists and is monitored.
+- Have the Strong Family Assessment ready to email to people who ask for it.
+- Privacy policy page (once a form service or analytics is added).
 
 ---
 
@@ -139,14 +119,13 @@ either way — but don't add leading slashes to any path.
 
 ## Design notes
 
-- **Colours** — deep harbor navy `#16232E`, warm paper `#F5F3EF`, brass
-  accent `#8A5F14`. These were chosen before the book cover was available
-  and should be reviewed against it.
-- **Type** — Georgia for headings, system sans for body, monospace for
-  labels and step numbers. No external font service is used, which keeps
-  the site fast and avoids third-party tracking.
-- **The step numbering is deliberate.** The seven steps are joined by a
-  vertical rule because the order genuinely matters in this framework.
+- **Colours** — deep harbor navy `#16232E`, warm paper `#F7F4EE`, brass
+  `#B07A1C` for buttons and `#8A5F14` for text accents.
+- **Type** — Cormorant Garamond (self-hosted) for headings, system sans for
+  body. No external font service is used, which keeps the site fast and
+  avoids third-party tracking.
+- **The step numbering is deliberate.** The order genuinely matters in this
+  framework, so every step card carries its number.
 - **Accessibility** — semantic landmarks, skip link, keyboard-operable
   menu, visible focus, 48px minimum touch targets, reduced-motion support,
   no meaning conveyed by colour alone.

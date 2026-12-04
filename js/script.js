@@ -2,117 +2,171 @@
    Strong Family Press — script.js
    Vanilla JavaScript only. No libraries, no build step.
 
-   Three jobs:
-     1. Mobile navigation toggle
-     2. Explain, rather than fake, the actions that aren't connected yet
-     3. Stop the placeholder forms from submitting anywhere
-
-   When a real service is connected, see the notes marked CONNECT: below.
+   1. Mobile navigation
+   2. Header shadow + sticky "Buy now" bar on phones
+   3. Forms -> open a pre-filled email to CONTACT_EMAIL
+   4. Gentle reveal-on-scroll
    ========================================================================== */
 
 (function () {
   'use strict';
 
-  /* ------------------------------------------------------------------
-     1. Mobile navigation
-     ------------------------------------------------------------------ */
+  // Change this one line if the business email changes.
+  var CONTACT_EMAIL = 'contact@strongfamilypress.net';
+
+  document.documentElement.classList.add('js');
+
+  /* ---------------- 1. Mobile navigation ---------------- */
   var toggle = document.getElementById('navToggle');
   var nav = document.getElementById('primaryNav');
 
+  function setMenu(open) {
+    nav.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
   if (toggle && nav) {
     toggle.addEventListener('click', function () {
-      var isOpen = nav.classList.toggle('is-open');
-      toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      setMenu(!nav.classList.contains('is-open'));
     });
-
-    // Close after choosing a destination
-    nav.addEventListener('click', function (event) {
-      if (event.target.tagName === 'A') {
-        nav.classList.remove('is-open');
-        toggle.setAttribute('aria-expanded', 'false');
+    nav.addEventListener('click', function (e) {
+      if (e.target.closest('a')) setMenu(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+        setMenu(false);
+        toggle.focus();
       }
     });
-
-    // Escape closes the menu and returns focus to the button
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && nav.classList.contains('is-open')) {
-        nav.classList.remove('is-open');
-        toggle.setAttribute('aria-expanded', 'false');
-        toggle.focus();
+    document.addEventListener('click', function (e) {
+      if (nav.classList.contains('is-open') && !nav.contains(e.target) && !toggle.contains(e.target)) {
+        setMenu(false);
       }
     });
   }
 
-  /* ------------------------------------------------------------------
-     2. Buttons whose destination does not exist yet
+  /* ---------------- 2. Header + buy bar ---------------- */
+  var header = document.getElementById('siteHeader');
+  var buyBar = document.getElementById('buyBar');
+  var hero = document.getElementById('top');
+  var cta = document.getElementById('contact');
+  var heroOut = false;
+  var ctaIn = false;
 
-     These are marked aria-disabled rather than disabled so they stay
-     reachable by keyboard and screen reader, and explain themselves
-     instead of silently doing nothing.
+  function updateBuyBar() {
+    if (!buyBar) return;
+    var show = heroOut && !ctaIn;
+    buyBar.classList.toggle('is-visible', show);
+    buyBar.setAttribute('aria-hidden', show ? 'false' : 'true');
+    var link = buyBar.querySelector('a');
+    if (link) link.tabIndex = show ? 0 : -1;
+  }
 
-     The book buttons are now LIVE (Gumroad). This handler remains only
-     for any future action that is announced before it is connected.
-     ------------------------------------------------------------------ */
-  var pendingButtons = document.querySelectorAll('[data-pending]');
+  window.addEventListener('scroll', function () {
+    if (header) header.classList.toggle('is-scrolled', window.scrollY > 8);
+  }, { passive: true });
 
-  Array.prototype.forEach.call(pendingButtons, function (button) {
-    button.setAttribute('aria-disabled', 'true');
+  if ('IntersectionObserver' in window) {
+    if (hero) {
+      new IntersectionObserver(function (entries) {
+        heroOut = !entries[0].isIntersecting;
+        updateBuyBar();
+      }, { rootMargin: '-40% 0px 0px 0px' }).observe(hero);
+    }
+    if (cta) {
+      new IntersectionObserver(function (entries) {
+        ctaIn = entries[0].isIntersecting;
+        updateBuyBar();
+      }).observe(cta);
+    }
+  }
 
-    var key = button.getAttribute('data-pending');
-    var note = document.querySelector('[data-pending-note="' + key + '"]');
+  /* ---------------- 3. Forms -> pre-filled email ---------------- */
+  function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
 
-    button.addEventListener('click', function () {
-      if (note) {
-        note.hidden = false;
-        note.setAttribute('role', 'status');
+  function handleForm(form, subjectFor, intro) {
+    if (!form) return;
+    var msg = form.querySelector('.form-message');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var firstBad = null;
+
+      Array.prototype.forEach.call(form.querySelectorAll('[required]'), function (field) {
+        var v = field.value.trim();
+        var bad = !v || (field.type === 'email' && !isEmail(v));
+        field.setAttribute('aria-invalid', bad ? 'true' : 'false');
+        if (bad && !firstBad) firstBad = field;
+      });
+
+      if (firstBad) {
+        msg.className = 'form-message is-error';
+        msg.textContent = firstBad.type === 'email'
+          ? 'Please enter a valid email address.'
+          : 'Please fill in your name and email.';
+        firstBad.focus();
+        return;
       }
+
+      var lines = [intro, ''];
+      Array.prototype.forEach.call(form.elements, function (el) {
+        if (!el.name || !el.value.trim()) return;
+        lines.push(el.name + ': ' + el.value.trim());
+      });
+
+      var href = 'mailto:' + CONTACT_EMAIL +
+        '?subject=' + encodeURIComponent(subjectFor(form)) +
+        '&body=' + encodeURIComponent(lines.join('\n'));
+
+      window.location.href = href;
+
+      msg.className = 'form-message is-ok';
+      msg.innerHTML = '';
+      msg.appendChild(document.createTextNode(
+        'Your email app should now be open with your message ready. Just press send. ' +
+        'If nothing opened, email us directly at '));
+      var a = document.createElement('a');
+      a.href = 'mailto:' + CONTACT_EMAIL;
+      a.textContent = CONTACT_EMAIL;
+      msg.appendChild(a);
+      msg.appendChild(document.createTextNode('.'));
     });
-  });
+  }
 
-  /* ------------------------------------------------------------------
-     3. Placeholder forms
+  handleForm(
+    document.getElementById('assessmentForm'),
+    function () { return 'Please send me the Strong Family Assessment'; },
+    'Hi Christopher, please send me the free Strong Family Assessment.'
+  );
 
-     Nothing is sent, stored, or validated. The forms exist so the
-     fields can be reviewed and approved before a service is chosen.
+  handleForm(
+    document.getElementById('speakingForm'),
+    function (f) {
+      var org = f.querySelector('#spOrg').value.trim();
+      return 'Speaking inquiry' + (org ? ' — ' + org : '');
+    },
+    'Hi Christopher, I would like to ask about having you speak at our event.'
+  );
 
-     CONNECT (speaking inquiry): add action and method to the <form>,
-     e.g. action="https://formspree.io/f/XXXX" method="POST", remove
-     the data-guard attribute, remove aria-disabled from the submit
-     button, and delete the .form-status banner.
-
-     CONNECT (assessment): replace the whole <form> with the embed
-     supplied by the chosen email platform, or point it at that
-     platform's hosted endpoint.
-     ------------------------------------------------------------------ */
-  var guardedForms = document.querySelectorAll('[data-guard]');
-
-  Array.prototype.forEach.call(guardedForms, function (form) {
-    var message = form.querySelector('.form-message');
-
-    form.addEventListener('submit', function (event) {
-      event.preventDefault();
-
-      if (!message) { return; }
-
-      if (form.getAttribute('data-guard') === 'speaking') {
-        message.textContent =
-          'This form is not connected to a form service yet, so nothing was ' +
-          'sent. Please email contact@strongfamilypress.net with your event ' +
-          'details and we will reply directly.';
-      } else {
-        message.textContent =
-          'This sign-up is not connected to an email service yet, so nothing ' +
-          'was sent or saved. The assessment will be available once it is set up.';
-      }
+  /* ---------------- 4. Reveal on scroll ---------------- */
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if ('IntersectionObserver' in window && !reduce) {
+    var targets = document.querySelectorAll('.section-head, .compare-card, .step, .phase, .buy-card, .author-photo, .talk-card, .assessment-card, .form-card');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    Array.prototype.forEach.call(targets, function (el) {
+      el.classList.add('reveal');
+      io.observe(el);
     });
-  });
+  }
 
-  /* ------------------------------------------------------------------
-     4. Analytics
-
-     CONNECT: no analytics is installed. Nothing on this site is being
-     measured today. Once a provider is chosen, add its snippet to
-     index.html and wire the events listed in the README.
-     ------------------------------------------------------------------ */
-
-}());
+  /* Footer year */
+  var y = document.getElementById('year');
+  if (y) y.textContent = new Date().getFullYear();
+})();
