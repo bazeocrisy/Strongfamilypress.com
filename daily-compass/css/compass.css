@@ -373,3 +373,46 @@ textarea:focus, input:focus, select:focus { border-color: var(--gold-text); }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 @media print { .tabbar, .update-bar, .toast, .day-nav, .seg { display: none !important; } body { padding: 0; } }
+
+/* Names of God & Jesus • permanent Scripture reference */
+.names-shortcut { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 12px; margin:14px 0; padding:12px 14px; min-height:56px; border:1px solid var(--line); border-left:4px solid var(--gold-text); border-radius:12px; background:var(--surface-2); color:var(--text); text-decoration:none; }
+.names-shortcut:hover { border-color:var(--accent); }
+.names-shortcut-label { display:flex; flex-direction:column; min-width:0; }
+.names-shortcut-label strong { font-family:var(--serif); font-size:1.18rem; line-height:1.2; }
+.names-shortcut-label span { color:var(--muted); font-size:.88rem; }
+.names-shortcut-action { color:var(--accent); font-weight:700; }
+.names-feature { text-align:center; border-top:4px solid var(--gold-text); }
+.names-feature h2 { font-size:clamp(2rem,7vw,3.1rem); margin:0; }
+.names-hero-meaning { font-family:var(--serif); color:var(--gold-text); font-size:clamp(1.2rem,4vw,1.8rem); margin:0; }
+.names-ref { font-size:.85rem; color:var(--muted); font-weight:700; margin:.4em 0; }
+.names-controls label { display:block; margin:10px 0 5px; font-weight:600; }
+.names-controls input, .names-controls select { width:100%; min-height:44px; }
+.names-group { margin:22px 0; }
+.names-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; align-items:start; }
+.names-entry { min-width:0; background:var(--surface); border:1px solid var(--line); border-left:3px solid var(--gold-text); border-radius:12px; padding:16px; overflow-wrap:anywhere; }
+.names-entry h3 { margin:0 0 4px; font-family:var(--serif); font-size:1.42rem; }
+.names-meaning { margin:0; font-weight:600; }
+.names-theme { color:var(--gold-text); font-size:.82rem; margin:8px 0; }
+.names-entry .fold { margin:10px 0 0; }
+.names-entry h4 { font-size:1rem; margin:14px 0 4px; }
+.names-read { font-size:.9rem; font-weight:600; color:var(--muted); }
+.names-entry[hidden], .names-group[hidden] { display:none; }
+@media (min-width:640px) { .names-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media print {
+  body:has(.names-listings) .names-screen, body:has(.names-listings) .names-entry details, body:has(.names-listings) .names-feature { display:none !important; }
+  body:has(.names-listings) { color:#152936 !important; background:#fff !important; }
+  body:has(.names-listings) #app { max-width:none; padding:0; }
+  body:has(.names-listings) .page-head { margin:0 0 6pt; text-align:center; }
+  body:has(.names-listings) .page-head h1 { font-size:24pt; color:#152936; }
+  body:has(.names-listings) .page-head .kicker, body:has(.names-listings) .page-head .lede { display:none; }
+  .names-group, .names-group[hidden] { display:block; margin:6pt 0; }
+  .names-group h2 { font-size:15pt; margin:5pt 0; color:#152936; }
+  .names-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:4pt; }
+  .names-entry, .names-entry[hidden] { display:block; break-inside:avoid; border:1px solid #bbb; border-left:2px solid #95651c; padding:5pt; border-radius:4pt; background:white; color:#152936; }
+  .names-entry h3 { font-size:11pt; line-height:1.1; color:#152936; margin:0 0 3pt; }
+  .names-entry .names-meaning { font-size:9pt; line-height:1.15; color:#152936; }
+  .names-entry .names-ref { font-size:8pt; margin:2pt 0 0; color:#44545e; }
+  .names-entry .names-theme { display:none; }
+}
+
+.names-infographic { max-width:100%; height:auto; display:block; margin:0 auto 16px; border:1px solid var(--line); border-radius:8px; }
